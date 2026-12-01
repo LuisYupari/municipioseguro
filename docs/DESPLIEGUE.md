@@ -2,9 +2,9 @@
 
 | Sección | Estado |
 |---|---|
-| 1. Supabase (base de datos y autenticación) | Guía lista. **Pendiente de ejecución por el autor** |
-| 2. GitHub | Pendiente (Fase 7) |
-| 3. Vercel | Pendiente (Fase 7) |
+| 1. Supabase (base de datos y autenticación) | Ejecutado: migraciones 1–4 y seed validados (ver `docs/evidencias/`). Migración 5 y Edge Function pendientes |
+| 2. GitHub | En curso |
+| 3. Vercel | En curso (`vercel.json` listo) |
 
 > Limitación del entorno académico: con el plan gratuito se dispone de un único proyecto
 > Supabase para la demostración. Por eso el sistema usa **exclusivamente datos ficticios**.
@@ -85,3 +85,64 @@ En **Authentication → Sign In / Providers**:
    - No hace falta configurar secretos: Supabase entrega `SUPABASE_SERVICE_ROLE_KEY` solo al servidor de la función.
 
 > ⚠️ **Nunca** copies la clave `service_role` ni la `secret` (`sb_secret_...`) en `.env.local`. La aplicación las rechaza automáticamente.
+
+---
+
+## 2. GitHub
+
+1. Entra a <https://github.com/new>.
+2. Completa:
+   - **Repository name:** `municipioseguro`.
+   - **Visibilidad:** *Public* o *Private*; ambas funcionan con Vercel.
+   - **No** marques "Add a README", ni ".gitignore", ni licencia, porque el repositorio local ya los tiene.
+3. Pulsa **Create repository** y copia la URL (`https://github.com/USUARIO/municipioseguro.git`).
+4. El código se sube con:
+
+   ```powershell
+   git remote add origin https://github.com/USUARIO/municipioseguro.git
+   ```
+
+   ```powershell
+   git push -u origin main
+   ```
+
+   La primera vez, Git abre el navegador para que inicies sesión en GitHub (Git Credential Manager).
+
+## 3. Vercel
+
+1. Entra a <https://vercel.com> e inicia sesión con **Continue with GitHub** (plan *Hobby*, gratuito).
+2. Pulsa **Add New… → Project**, elige `municipioseguro` y pulsa **Import**.
+3. Vercel detecta **Vite** automáticamente; no cambies la configuración de compilación (`vercel.json`).
+4. En **Environment Variables**, agrega estas variables para *Production* y *Preview*:
+
+   | Nombre | Valor |
+   |---|---|
+   | `VITE_SUPABASE_URL` | La misma URL de `.env.local` |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | La misma clave publicable de `.env.local` |
+
+5. Pulsa **Deploy**. En 1 o 2 minutos obtendrás una URL del tipo `https://municipioseguro-xxxx.vercel.app`.
+6. Agrega `VITE_SITE_URL` con esa URL (por ejemplo `https://municipioseguro.vercel.app`), para que los enlaces y los códigos QR apunten a producción, y vuelve a desplegar con **Deployments → ⋯ → Redeploy**.
+
+### Entornos
+
+- **Production:** cada `git push` a la rama `main` publica automáticamente.
+- **Preview:** cada rama o *pull request* obtiene una URL de prueba propia.
+- **Limitación:** Preview y Production usan el mismo proyecto Supabase de demostración, con datos ficticios.
+
+### Encabezados de seguridad (`vercel.json`)
+
+| Encabezado | Propósito |
+|---|---|
+| `Content-Security-Policy` | Solo se permiten scripts propios y conexiones a Supabase; bloquea la inyección de scripts externos y el *clickjacking* |
+| `Strict-Transport-Security` | Fuerza HTTPS |
+| `X-Content-Type-Options: nosniff` | Evita que el navegador interprete archivos con un tipo distinto al declarado |
+| `X-Frame-Options: DENY` | Impide incrustar el sitio en iframes |
+| `Referrer-Policy` | No filtra rutas completas a otros sitios |
+| `Permissions-Policy` | Desactiva cámara, micrófono, geolocalización y pagos |
+
+### Rollback (volver a una versión anterior)
+
+1. En Vercel, abre **Deployments**.
+2. Busca el último despliegue que funcionaba y pulsa **⋯ → Promote to Production** (o **Instant Rollback**).
+3. El cambio es inmediato y no requiere recompilar.
+4. Después corrige el error en el código y vuelve a hacer `git push`.
