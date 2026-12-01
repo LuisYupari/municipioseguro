@@ -15,6 +15,8 @@ phishing en gobiernos locales de bajos recursos en Lima.
 | Docente | Victor Leonardo Francia Rios |
 | Contexto | Lima, Perú |
 
+**Aplicación publicada:** <https://municipioseguro.vercel.app>
+
 ## Estado del proyecto
 
 | Fase | Descripción | Estado |
@@ -25,7 +27,7 @@ phishing en gobiernos locales de bajos recursos en Lima.
 | 4 | Autenticación y paneles | ✅ Implementada |
 | 5 | Motor de verificación | ⏳ Pendiente |
 | 6 | Validación y ciberseguridad | ⏳ Pendiente |
-| 7 | Despliegue (GitHub + Vercel) | ⏳ Pendiente |
+| 7 | Despliegue (GitHub + Vercel) | ✅ Implementada y verificada |
 | 8 | Entrega y documentación | ⏳ Pendiente |
 
 ## Tecnologías
