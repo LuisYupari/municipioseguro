@@ -6,7 +6,12 @@ import { DemoBanner } from './DemoBanner';
  * Las entradas de navegación se agregan a medida que cada página existe
  * realmente (regla: no mostrar enlaces ni botones sin funcionalidad).
  */
-const navItems: { to: string; label: string }[] = [{ to: '/', label: 'Inicio' }];
+const navItems: { to: string; label: string }[] = [
+  { to: '/', label: 'Inicio' },
+  { to: '/verificar', label: 'Verificar' },
+  { to: '/registro', label: 'Registro oficial' },
+  { to: '/prevencion', label: 'Prevención' },
+];
 
 export function PublicLayout() {
   return (
@@ -19,17 +24,17 @@ export function PublicLayout() {
       </a>
       <DemoBanner />
       <header className="border-b border-niebla bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <Link to="/" aria-label="MunicipioSeguro, ir al inicio">
             <Logo />
           </Link>
-          <nav aria-label="Navegación principal">
-            <ul className="flex items-center gap-1 text-sm font-medium">
+          <nav aria-label="Navegación principal" className="-mx-1 w-full overflow-x-auto [scrollbar-width:none] md:mx-0 md:w-auto">
+            <ul className="flex items-center gap-1 whitespace-nowrap text-sm font-medium">
               {navItems.map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
-                    end
+                    end={item.to === '/'}
                     className={({ isActive }) =>
                       `rounded-md px-3 py-2 ${isActive ? 'bg-niebla text-marino' : 'text-pizarra hover:text-marino'}`
                     }

@@ -1,72 +1,106 @@
-import { Database, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { Link } from 'react-router';
+import { ArrowRight, ClipboardPaste, KeyRound, Link2Off, ShieldCheck, Wallet, UserX } from 'lucide-react';
 import { LogoMark } from '@/components/brand/Logo';
-import { supabaseConfigError } from '@/lib/supabase';
+import { TarjetaComunicado } from '@/components/comunicados/TarjetaComunicado';
+import { Cargando, Contenedor, MensajeError } from '@/components/ui/Estado';
+import { Verificador } from '@/features/verificacion/Verificador';
+import { useAsync } from '@/hooks/useAsync';
+import { listarComunicados } from '@/services/comunicados';
 
-/**
- * Página de inicio — versión de la Fase 1 (inicialización).
- * La sección de verificación, comunicados recientes y recomendaciones
- * se implementan en las Fases 3 y 5.
- */
+const pasos = [
+  { icono: KeyRound, titulo: '1. Copia el código', texto: 'Los comunicados oficiales incluyen un código MS-XXXX-XXXX-XXXX o un QR.' },
+  { icono: ClipboardPaste, titulo: '2. Pega el mensaje', texto: 'Opcionalmente pega el texto que recibiste para compararlo.' },
+  { icono: ShieldCheck, titulo: '3. Revisa el resultado', texto: 'Te diremos si existe, si sigue vigente y si el texto fue modificado.' },
+];
+
+const consejos = [
+  { icono: Wallet, texto: 'La municipalidad no pide depósitos a cuentas personales ni pagos por WhatsApp.' },
+  { icono: Link2Off, texto: 'No abras enlaces acortados o desconocidos que te piden pagar “multas”.' },
+  { icono: UserX, texto: 'Nunca compartas claves, códigos SMS ni datos de tu tarjeta.' },
+];
+
 export function HomePage() {
-  const conectado = supabaseConfigError === null;
+  const recientes = useAsync(() => listarComunicados({}, 0).then((r) => r.datos.slice(0, 6)), []);
 
   return (
-    <div className="bg-gradient-to-b from-niebla-50 to-white">
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-        <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-          <LogoMark className="h-16 w-16 sm:h-20 sm:w-20" title="" />
+    <>
+      <section className="bg-gradient-to-b from-niebla to-white">
+        <Contenedor className="grid gap-8 py-10 sm:py-14 lg:grid-cols-2 lg:items-start">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-marino sm:text-4xl">
-              MunicipioSeguro
+            <div className="flex items-center gap-3">
+              <LogoMark className="h-12 w-12" title="" />
+              <p className="text-sm font-semibold uppercase tracking-widest text-turquesa">Verifica antes de confiar</p>
+            </div>
+            <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-marino sm:text-4xl">
+              ¿Recibiste un mensaje de tu municipalidad? Compruébalo aquí.
             </h1>
-            <p className="mt-1 text-lg font-medium text-turquesa">Verifica antes de confiar</p>
+            <p className="mt-4 text-base text-pizarra sm:text-lg">
+              Contrasta los comunicados que llegan por SMS, WhatsApp o Facebook con el registro oficial publicado por
+              funcionarios autorizados. Gratis y sin registrarte.
+            </p>
+            <ol className="mt-6 space-y-3">
+              {pasos.map(({ icono: Icono, titulo, texto }) => (
+                <li key={titulo} className="flex gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-turquesa ring-1 ring-niebla">
+                    <Icono className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-marino">{titulo}</span>
+                    <span className="block text-sm text-pizarra">{texto}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-        <p className="mt-6 max-w-2xl text-base text-pizarra sm:text-lg">
-          Contrasta los mensajes que recibes por SMS, WhatsApp o redes sociales con el registro
-          oficial de comunicados de tu municipalidad.
-        </p>
+          <div id="verificar">
+            <Verificador />
+          </div>
+        </Contenedor>
+      </section>
 
-        <div
-          className={`mt-8 flex max-w-2xl items-start gap-3 rounded-xl border p-4 text-sm ${
-            conectado
-              ? 'border-ok/30 bg-ok-bg text-ok'
-              : 'border-aviso/30 bg-aviso-bg text-aviso'
-          }`}
-          role="status"
-        >
-          {conectado ? (
-            <Database className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-          ) : (
-            <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+      <section className="py-10">
+        <Contenedor>
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="text-xl font-bold text-marino">Comunicados oficiales recientes</h2>
+            <Link to="/registro" className="flex items-center gap-1 text-sm font-semibold text-acero hover:underline">
+              Ver todos <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          {recientes.cargando && <Cargando />}
+          {recientes.error && (
+            <div className="mt-4">
+              <MensajeError>{recientes.error}</MensajeError>
+            </div>
           )}
-          <div>
-            <p className="font-semibold">
-              {conectado
-                ? 'Configuración de Supabase detectada.'
-                : 'La base de datos todavía no está configurada.'}
-            </p>
-            <p className="mt-1 text-tinta/80">
-              {conectado
-                ? 'El portal ciudadano y el motor de verificación se habilitarán en las siguientes fases.'
-                : 'Esta instalación aún no tiene las variables VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY. Consulta el archivo .env.example.'}
-            </p>
-          </div>
-        </div>
+          {recientes.datos && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {recientes.datos.map((c) => (
+                <TarjetaComunicado key={c.id_comunicado} c={c} />
+              ))}
+            </div>
+          )}
+        </Contenedor>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <div className="flex items-start gap-3 rounded-xl border border-niebla bg-white p-5">
-          <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-turquesa" aria-hidden="true" />
-          <div className="text-sm text-pizarra">
-            <h2 className="text-base font-semibold text-marino">Recuerda</h2>
-            <p className="mt-1">
-              Ninguna municipalidad te pedirá contraseñas, claves de tarjeta ni pagos a cuentas
-              personales por mensajes. Ante la duda, confirma por los canales oficiales.
-            </p>
-          </div>
-        </div>
+      <section className="bg-niebla-50 py-10">
+        <Contenedor>
+          <h2 className="text-xl font-bold text-marino">Recomendaciones de seguridad</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {consejos.map(({ icono: Icono, texto }) => (
+              <li key={texto} className="flex gap-3 rounded-xl border border-niebla bg-white p-4 text-sm text-tinta">
+                <Icono className="h-5 w-5 shrink-0 text-peligro" aria-hidden="true" />
+                {texto}
+              </li>
+            ))}
+          </ul>
+          <Link
+            to="/prevencion"
+            className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-acero hover:underline"
+          >
+            Ir al Centro de prevención del phishing <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </Contenedor>
       </section>
-    </div>
+    </>
   );
 }
