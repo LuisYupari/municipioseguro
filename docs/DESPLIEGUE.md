@@ -3,8 +3,8 @@
 | Sección | Estado |
 |---|---|
 | 1. Supabase (base de datos y autenticación) | Ejecutado: migraciones 1–4 y seed validados (ver `docs/evidencias/`). Migración 5 y Edge Function pendientes |
-| 2. GitHub | En curso |
-| 3. Vercel | En curso (`vercel.json` listo) |
+| 2. GitHub | Hecho: <https://github.com/LuisYupari/municipioseguro> (público) |
+| 3. Vercel | Proyecto `municipioseguro` creado e integrado con GitHub (rama `main`) |
 
 > Limitación del entorno académico: con el plan gratuito se dispone de un único proyecto
 > Supabase para la demostración. Por eso el sistema usa **exclusivamente datos ficticios**.
