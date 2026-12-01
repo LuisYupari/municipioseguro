@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/*
+ * Sistema visual de MunicipioSeguro.
+ * Paleta institucional definida en la especificación del proyecto.
+ * Se usan fuentes del sistema para no descargar tipografías (bajo consumo de datos).
+ */
+@theme {
+  --color-marino: #253d61;
+  --color-marino-700: #1c2f4b;
+  --color-marino-900: #121f33;
+  --color-turquesa: #168a88;
+  --color-turquesa-700: #0f6b69;
+  --color-acero: #397d9a;
+  --color-niebla: #e2ebf6;
+  --color-niebla-50: #f4f7fb;
+  --color-pizarra: #526579;
+  --color-tinta: #1a2433;
+
+  /* Estados de verificación */
+  --color-ok: #15803d;
+  --color-ok-bg: #ecfdf3;
+  --color-aviso: #a16207;
+  --color-aviso-bg: #fefbe8;
+  --color-peligro: #b42318;
+  --color-peligro-bg: #fef3f2;
+  --color-inactivo: #6b4f9e;
+  --color-inactivo-bg: #f5f2fb;
+
+  --font-sans:
+    'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-tinta antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-turquesa;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,40 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+supabase/seed.local.sql
+
+# Respaldos de base de datos (pueden contener datos personales)
+backups/
+*.dump
+*.backup
+
+# Pruebas E2E
+playwright-report/
+test-results/
+blob-report/
+
+# Vercel
+.vercel/
+
+# Editores y sistema operativo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+

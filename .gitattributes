@@ -1,0 +1,6 @@
+# Saltos de línea LF en el repositorio para evitar diferencias entre Windows y Linux (Vercel).
+* text=auto eol=lf
+*.svg text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

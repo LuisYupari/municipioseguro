@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MunicipioSeguro">
+  <path d="M32 4 8 13v17c0 15 10.2 25.7 24 30 13.8-4.3 24-15 24-30V13L32 4Z" fill="#253D61"/>
+  <path d="M32 9.5 13 16.6V30c0 12 8 20.8 19 24.6C43 50.8 51 42 51 30V16.6L32 9.5Z" fill="#168A88"/>
+  <path d="M20 26 32 19l12 7H20Z" fill="#fff"/>
+  <path d="M22 28h3v11h-3zM30.5 28h3v11h-3zM39 28h3v11h-3z" fill="#fff" opacity=".55"/>
+  <path d="M19 40h26v3H19z" fill="#fff"/>
+  <path d="m24.5 33.5 5.2 5.2L41 27.4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
