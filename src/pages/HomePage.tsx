@@ -20,7 +20,7 @@ const consejos = [
 ];
 
 export function HomePage() {
-  const recientes = useAsync(() => listarComunicados({}, 0).then((r) => r.datos.slice(0, 6)), []);
+  const recientes = useAsync(() => listarComunicados({ soloVigentes: true }, 0).then((r) => r.datos.slice(0, 6)), []);
 
   return (
     <>
@@ -61,7 +61,7 @@ export function HomePage() {
       <section className="py-10">
         <Contenedor>
           <div className="flex items-end justify-between gap-4">
-            <h2 className="text-xl font-bold text-marino">Comunicados oficiales recientes</h2>
+            <h2 className="text-xl font-bold text-marino">Comunicados oficiales vigentes</h2>
             <Link to="/registro" className="flex items-center gap-1 text-sm font-semibold text-acero hover:underline">
               Ver todos <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

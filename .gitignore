@@ -39,3 +39,7 @@ Thumbs.db
 *.log
 npm-debug.log*
 
+
+# Entregables personales (presentación, guion)
+entregables/
+MunicipioSeguro_entregables.zip

@@ -27,6 +27,8 @@ export interface FiltrosRegistro {
   categoria?: Categoria | '';
   desde?: string; // yyyy-mm-dd
   hasta?: string; // yyyy-mm-dd
+  /** Solo comunicados publicados y no vencidos (portada). */
+  soloVigentes?: boolean;
 }
 
 export const TAMANO_PAGINA = 20;
@@ -54,6 +56,11 @@ export async function listarComunicados(
   const texto = limpiarTextoBusqueda(filtros.texto ?? '');
   if (texto) {
     q = q.or(`titulo.ilike.*${texto}*,contenido.ilike.*${texto}*,codigo_verificacion.ilike.*${texto}*`);
+  }
+  if (filtros.soloVigentes) {
+    q = q
+      .eq('estado', 'publicado')
+      .or(`fecha_vencimiento.is.null,fecha_vencimiento.gt.${new Date().toISOString()}`);
   }
   if (filtros.idMunicipalidad) q = q.eq('id_municipalidad', filtros.idMunicipalidad);
   if (filtros.categoria) q = q.eq('categoria', filtros.categoria);
