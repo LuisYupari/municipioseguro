@@ -22,7 +22,7 @@ phishing en gobiernos locales de bajos recursos en Lima.
 | 1 | Inicialización | ✅ Implementada |
 | 2 | Base de datos (Supabase/PostgreSQL) | ✅ Implementada y probada localmente · ⏳ instalación en Supabase |
 | 3 | Portal ciudadano (incluye la interfaz del verificador) | ✅ Implementada |
-| 4 | Autenticación y paneles | ⏳ Pendiente |
+| 4 | Autenticación y paneles | ✅ Implementada |
 | 5 | Motor de verificación | ⏳ Pendiente |
 | 6 | Validación y ciberseguridad | ⏳ Pendiente |
 | 7 | Despliegue (GitHub + Vercel) | ⏳ Pendiente |

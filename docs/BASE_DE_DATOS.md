@@ -271,6 +271,7 @@ SHA-256 comprueba la **integridad** de un texto respecto de una referencia confi
 | `retirar_comunicado(id, motivo)` | Autor o administrador | Retiro con motivo obligatorio |
 | `estadisticas_municipalidad()` | Personal activo | Conteos reales. Los datos de usuarios solo los ve el administrador |
 | `admin_cambiar_rol_usuario`, `admin_cambiar_estado_usuario` | Administrador activo | Solo para usuarios de su municipalidad y nunca sobre sí mismo |
+| `registrar_usuario_institucional(...)` (migración 5) | **Solo `service_role`** | La usa la Edge Function `crear-funcionario`. Valida que el actor sea un administrador activo y registra la auditoría a su nombre |
 
 Resultados de `verificar_comunicado`:
 

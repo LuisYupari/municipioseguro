@@ -120,7 +120,7 @@ export function ComunicadoPage() {
   );
 }
 
-function BotonesCompartir({ url, titulo }: { url: string; titulo: string }) {
+export function BotonesCompartir({ url, titulo }: { url: string; titulo: string }) {
   const [copiado, setCopiado] = useState(false);
   const [falloCopia, setFalloCopia] = useState(false);
 

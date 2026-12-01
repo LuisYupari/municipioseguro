@@ -279,13 +279,39 @@ describe('Gestión de usuarios y cuentas desactivadas', () => {
     }
   });
 
+  it('registrar_usuario_institucional: solo service_role y solo con un administrador activo como actor', async () => {
+    const [nuevo] = await consultar<{ id: string }>(db, PROPIETARIO, `insert into auth.users (email) values ('nuevo@municipioseguro.test') returning id`);
+    const args = { p_id_auth: nuevo!.id, p_nombre: 'Nuevo Funcionario', p_correo: 'nuevo@municipioseguro.test', p_nombre_rol: 'funcionario' };
+    // Un administrador autenticado NO puede llamarla directamente (solo la Edge Function).
+    await expect(rpc(db, usuario(demo.admin), 'registrar_usuario_institucional', { ...args, p_id_administrador: demo.admin })).rejects.toThrow(
+      /permission denied/,
+    );
+    // service_role con un actor que no es administrador → rechazado.
+    const comoServicio = (actor: string) =>
+      db.transaction(async (tx) => {
+        await tx.exec('set local role service_role');
+        return (await tx.query<{ r: unknown }>(
+          'select public.registrar_usuario_institucional($1, $2, $3, $4, $5) as r',
+          [args.p_id_auth, args.p_nombre, args.p_correo, args.p_nombre_rol, actor],
+        )).rows[0]!.r;
+      });
+    await expect(comoServicio(demo.funcionario)).rejects.toThrow(/Solo un administrador activo/);
+    await comoServicio(demo.admin);
+    const [perfil] = await consultar<{ id_municipalidad: string }>(db, PROPIETARIO, 'select id_municipalidad from public.usuarios where id_usuario = $1', [nuevo!.id]);
+    expect(perfil!.id_municipalidad).toBe(demo.muni);
+    const [aud] = await consultar<{ id_usuario: string }>(
+      db, PROPIETARIO, `select id_usuario from public.auditoria where accion = 'USUARIO_CREADO' and detalles->>'id_usuario_afectado' = $1`, [nuevo!.id],
+    );
+    expect(aud!.id_usuario).toBe(demo.admin);
+  });
+
   it('las estadísticas son conteos reales de la municipalidad del usuario', async () => {
     const e = await rpc<Record<string, number>>(db, usuario(demo.admin), 'estadisticas_municipalidad');
     const [real] = await consultar<{ n: number }>(db, PROPIETARIO, 'select count(*)::int as n from public.comunicados where id_municipalidad = $1', [
       demo.muni,
     ]);
     expect(e.total).toBe(real!.n);
-    expect(e.usuarios_activos).toBe(2);
+    expect(e.usuarios_activos).toBe(3); // 2 del seed + 1 registrado en la prueba anterior
     const eNorte = await rpc<Record<string, number>>(db, usuario(demo.funcionarioNorte), 'estadisticas_municipalidad');
     expect(eNorte.total).toBe(2);
     expect(eNorte.usuarios_activos).toBeUndefined(); // un funcionario no ve datos de usuarios

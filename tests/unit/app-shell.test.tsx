@@ -3,6 +3,15 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { routes } from '@/routes';
 
+// Sin conexión real a Supabase en las pruebas unitarias.
+vi.mock('@/lib/supabase', () => ({
+  supabase: null,
+  supabaseConfigError: ['VITE_SUPABASE_URL'],
+  getSupabase: () => {
+    throw new Error('sin conexión');
+  },
+}));
+
 vi.mock('@/services/comunicados', () => ({
   listarComunicados: vi.fn().mockRejectedValue(new Error('No fue posible conectarse con el registro oficial.')),
   verificarComunicado: vi.fn(),
@@ -32,7 +41,22 @@ describe('Estructura base de la aplicación', () => {
     renderAt('/');
     const nav = screen.getByRole('navigation', { name: 'Navegación principal' });
     const hrefs = [...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/', '/verificar', '/registro', '/prevencion']);
+    expect(hrefs).toEqual(['/', '/verificar', '/registro', '/prevencion', '/acceso']);
+  });
+
+  it.each(['/panel', '/panel/comunicados/nuevo', '/panel/usuarios', '/panel/auditoria'])(
+    'la ruta administrativa %s redirige al inicio de sesión si no hay sesión',
+    async (ruta) => {
+      renderAt(ruta);
+      expect(await screen.findByRole('heading', { name: 'Acceso institucional' })).toBeInTheDocument();
+    },
+  );
+
+  it('el inicio de sesión valida campos vacíos', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    renderAt('/acceso');
+    await userEvent.click(await screen.findByRole('button', { name: 'Iniciar sesión' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Ingresa tu correo y tu contraseña.');
   });
 
   it('muestra el centro de prevención', async () => {

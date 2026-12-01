@@ -76,4 +76,12 @@ En **Authentication → Sign In / Providers**:
 
 4. Edita `.env.local` y reemplaza `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` por los valores copiados.
 
+### 1.7 Gestión de funcionarios desde el panel (Fase 4)
+
+1. **Migración 5.** En **SQL Editor → New query**, pega el contenido de `supabase/migrations/20261201000500_registro_funcionarios.sql` y pulsa **Run**. Debe mostrar *Success. No rows returned*.
+2. **Edge Function.**
+   - En **Edge Functions → Deploy a new function → Via Editor**, escribe el nombre `crear-funcionario` (exactamente así).
+   - Borra el código de ejemplo, pega el contenido de `supabase/functions/crear-funcionario/index.ts` y pulsa **Deploy function**.
+   - No hace falta configurar secretos: Supabase entrega `SUPABASE_SERVICE_ROLE_KEY` solo al servidor de la función.
+
 > ⚠️ **Nunca** copies la clave `service_role` ni la `secret` (`sb_secret_...`) en `.env.local`. La aplicación las rechaza automáticamente.

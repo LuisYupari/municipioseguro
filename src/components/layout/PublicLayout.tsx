@@ -11,6 +11,7 @@ const navItems: { to: string; label: string }[] = [
   { to: '/verificar', label: 'Verificar' },
   { to: '/registro', label: 'Registro oficial' },
   { to: '/prevencion', label: 'Prevención' },
+  { to: '/acceso', label: 'Acceso institucional' },
 ];
 
 export function PublicLayout() {
