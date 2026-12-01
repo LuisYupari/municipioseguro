@@ -1,0 +1,79 @@
+# Despliegue — MunicipioSeguro
+
+| Sección | Estado |
+|---|---|
+| 1. Supabase (base de datos y autenticación) | Guía lista. **Pendiente de ejecución por el autor** |
+| 2. GitHub | Pendiente (Fase 7) |
+| 3. Vercel | Pendiente (Fase 7) |
+
+> Limitación del entorno académico: con el plan gratuito se dispone de un único proyecto
+> Supabase para la demostración. Por eso el sistema usa **exclusivamente datos ficticios**.
+
+---
+
+## 1. Supabase
+
+### 1.1 Crear el proyecto (plan gratuito)
+
+1. Entra a <https://supabase.com> e inicia sesión. Puedes usar tu cuenta de GitHub.
+2. Haz clic en **New project** y completa:
+   - **Name:** `municipioseguro`
+   - **Database Password:** pulsa **Generate a password** y guárdala en un lugar seguro, como un gestor de contraseñas. **No la compartas ni la subas a GitHub.**
+   - **Region:** `South America (São Paulo)`, la más cercana a Lima.
+   - **Plan:** Free.
+3. Espera 1 o 2 minutos a que el proyecto termine de crearse.
+
+### 1.2 Instalar la base de datos
+
+1. En tu computadora, dentro de la carpeta del proyecto, ejecuta:
+
+   ```powershell
+   npm run db:paquete
+   ```
+
+   Esto crea `supabase/dist/instalacion.sql`, que contiene todas las migraciones en orden.
+2. En Supabase, abre **SQL Editor** → **New query**.
+3. Abre `supabase/dist/instalacion.sql`, copia **todo** su contenido, pégalo y pulsa **Run**.
+4. Al final debe aparecer una fila con este resultado:
+
+   | tablas_creadas | rls_activado | roles | funciones_clave |
+   |---|---|---|---|
+   | 5 | true | 2 | 3 |
+
+### 1.3 Crear las cuentas de demostración
+
+En **Authentication → Users → Add user → Create new user**, crea estas tres cuentas. Para cada una, marca **Auto Confirm User** y elige una contraseña segura que solo tú conozcas:
+
+| Correo | Rol que tendrá |
+|---|---|
+| `admin.demo@municipioseguro.test` | Administrador, Nueva Esperanza (DEMO) |
+| `funcionario.demo@municipioseguro.test` | Funcionario, Nueva Esperanza (DEMO) |
+| `funcionario.norte@municipioseguro.test` | Funcionario, Los Álamos (DEMO) |
+
+Los correos `.test` son ficticios y no reciben mensajes. Las contraseñas **no** se guardan en el repositorio.
+
+### 1.4 Cargar los datos de demostración
+
+1. En **SQL Editor → New query**, pega el contenido completo de `supabase/seed.sql` y pulsa **Run**.
+2. El resultado muestra la lista de comunicados con sus **códigos de verificación**, que se generaron al azar. Guárdala para la demostración.
+
+### 1.5 Configurar la autenticación
+
+En **Authentication → Sign In / Providers**:
+
+- Desactiva **Allow new users to sign up**. Solo se crean cuentas mediante el aprovisionamiento seguro.
+- Deja activado el proveedor **Email**.
+
+### 1.6 Conectar el frontend
+
+1. En **Project Settings → API Keys**, copia la clave **Publishable** (`sb_publishable_...`). Si tu proyecto solo muestra claves *legacy*, copia la **anon public**.
+2. En **Project Settings → Data API**, copia la **Project URL**.
+3. En la carpeta del proyecto ejecuta:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+4. Edita `.env.local` y reemplaza `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` por los valores copiados.
+
+> ⚠️ **Nunca** copies la clave `service_role` ni la `secret` (`sb_secret_...`) en `.env.local`. La aplicación las rechaza automáticamente.

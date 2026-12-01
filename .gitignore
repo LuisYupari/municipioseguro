@@ -15,6 +15,7 @@ supabase/.env
 supabase/.temp/
 supabase/.branches/
 supabase/seed.local.sql
+supabase/dist/
 
 # Respaldos de base de datos (pueden contener datos personales)
 backups/

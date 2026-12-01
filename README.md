@@ -20,7 +20,7 @@ phishing en gobiernos locales de bajos recursos en Lima.
 | Fase | Descripción | Estado |
 |---|---|---|
 | 1 | Inicialización | ✅ Implementada |
-| 2 | Base de datos (Supabase/PostgreSQL) | ⏳ Pendiente |
+| 2 | Base de datos (Supabase/PostgreSQL) | ✅ Implementada y probada localmente · ⏳ instalación en Supabase |
 | 3 | Portal ciudadano | ⏳ Pendiente |
 | 4 | Autenticación y paneles | ⏳ Pendiente |
 | 5 | Motor de verificación | ⏳ Pendiente |
@@ -67,7 +67,12 @@ Abre `http://localhost:5173`.
 | `npm run preview` | Sirve localmente la compilación |
 | `npm run lint` | Análisis estático (incluye reglas anti-XSS) |
 | `npm run typecheck` | Verificación de tipos TypeScript |
-| `npm test` | Pruebas unitarias y de componentes (Vitest) |
+| `npm test` | Todas las pruebas (Vitest): frontend y base de datos |
+| `npm run test:db` | Solo pruebas de base de datos (migraciones, RLS, verificación) |
+| `npm run db:paquete` | Genera `supabase/dist/instalacion.sql` para el SQL Editor de Supabase |
+
+Guía de configuración de Supabase: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+Modelo de datos: [docs/BASE_DE_DATOS.md](docs/BASE_DE_DATOS.md).
 
 ## Estructura
 
