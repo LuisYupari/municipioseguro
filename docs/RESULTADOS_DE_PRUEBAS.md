@@ -6,7 +6,7 @@
 
 | Nivel | Ejecutadas | Superadas | Falladas | Evidencia |
 |---|---|---|---|---|
-| Unitarias, componentes y BD (Vitest + PGlite) | 157 | 157 | 0 | `npm test`: 14 archivos |
+| Unitarias, componentes y BD (Vitest + PGlite) | 159 | 159 | 0 | `npm test`: 14 archivos |
 | Integración con Supabase real (sesiones reales) | 36 | 36 | 0 | [`evidencias/2026-12-02_pruebas_autenticadas.md`](evidencias/2026-12-02_pruebas_autenticadas.md) |
 | E2E en producción (Edge: escritorio y Pixel 7) | 48 | 46 | 0 | `npm run test:e2e`; 2 omitidas a propósito (ver §4) |
 | Restauración del respaldo real | 13 | 13 | 0 | [`evidencias/2026-12-02_restauracion.md`](evidencias/2026-12-02_restauracion.md) |
@@ -22,6 +22,11 @@ Las pruebas no se escribieron para "pasar". Los defectos siguientes aparecieron 
 | D-02 | Contraste insuficiente: turquesa `#168A88` (4.18:1), acero `#397D9A` sobre fondos tintados (3.8–4.4:1), verde y ámbar de los estados | axe-core (`color-contrast`) | Variantes más oscuras del mismo matiz para texto (≥ 4.5:1); el tono original se conserva en el logotipo | A11Y en las 6 páginas |
 | D-03 | En móvil, el botón de búsqueda del registro solo mostraba un ícono, sin nombre accesible | axe-core (`button-name`) en el proyecto móvil | Etiqueta "Buscar" visible en escritorio y `sr-only` en móvil | A11Y `/registro` (móvil) |
 | D-04 | La Edge Function respondía `Access-Control-Allow-Origin: *` | Revisión de seguridad + EDG-03 | Lista de orígenes permitidos; redesplegada por el autor | EDG-03 ✅ |
+| D-05 | En celular, la tabla de usuarios ocultaba Estado, Alta y **Desactivar** tras un desplazamiento horizontal sin indicio | Revisión visual del panel en celular (Pixel 7) | Lista adaptable: tarjetas en celular, filas desde 640 px | Prueba unitaria + captura en celular ✅ |
+| D-06 | En celular, el menú del panel cortaba "Usuarios" y ocultaba "Auditoría" | Revisión visual | Menú y pestañas de estado en varias líneas | Captura en celular ✅ |
+| D-07 | Los códigos de verificación se partían en dos líneas en la lista del panel | Revisión visual | El código no se divide | Captura en celular ✅ |
+| D-08 | La etiqueta de estado se estiraba a todo el ancho de la tarjeta | Revisión visual | Etiqueta de tamaño fijo | Captura en celular ✅ |
+| D-09 | La auditoría mostraba nombres internos ("codigo verificacion") | Revisión visual | Nombres legibles ("Código de verificación") | Prueba unitaria ✅ |
 
 ## 3. Matriz de pruebas de integración en Supabase real
 
@@ -76,7 +81,8 @@ Ejemplos de resultados observados:
   - Se ejecutó sobre las páginas públicas en Edge real (escritorio y móvil).
   - Se ejecutó sobre 7 vistas del panel renderizadas con datos de prueba: lista de comunicados, formulario, usuarios con el alta abierta, auditoría, Mi cuenta, difusión y diálogo de confirmación.
   - Un caso de control comprueba que el análisis sí detecta violaciones.
-- **Teclado:** una prueba automática comprueba que el primer Tab enfoca "Saltar al contenido" y que el código se puede escribir y enviar con Enter. El recorrido manual completo, con el foco visible en cada control, queda dentro de la revisión visual del panel en móvil (**Pendiente**, requiere la sesión del autor).
+- **Teclado:** una prueba automática comprueba que el primer Tab enfoca "Saltar al contenido" y que el código se puede escribir y enviar con Enter. Un recorrido manual completo con teclado por todo el panel queda **Propuesto**.
+- **Revisión visual del panel con sesión real (2026-12-02):** las 8 pantallas del panel se capturaron en escritorio (1280 px) y celular (Pixel 7, 412 px) con Playwright, iniciando sesión el autor. Ninguna pantalla desborda horizontalmente. Los defectos D-05 a D-09 se corrigieron, se verificaron con nuevas capturas y se publicaron; después, la suite E2E en producción volvió a dar 46/46.
 - **Limitación:** axe detecta aproximadamente un tercio de los problemas WCAG. No se hizo una prueba con usuarios reales de lectores de pantalla (**Propuesto**).
 
 ## 6. Limitaciones conocidas
