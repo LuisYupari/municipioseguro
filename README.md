@@ -32,8 +32,9 @@ phishing en gobiernos locales de bajos recursos en Lima.
 
 **Limitaciones principales:** datos y municipalidad ficticios; SHA-256 da integridad respecto del
 registro oficial, pero no es una firma digital; un solo proyecto Supabase en plan gratuito
-(se pausa tras 7 días sin uso); sin MFA. Lista completa en
-[docs/GUIA_DE_SUSTENTACION.md](docs/GUIA_DE_SUSTENTACION.md) §7.
+(se pausa tras 7 días sin uso); sin MFA. Riesgos residuales en
+[docs/MODELO_DE_AMENAZAS.md](docs/MODELO_DE_AMENAZAS.md) §6 y limitaciones de las pruebas en
+[docs/RESULTADOS_DE_PRUEBAS.md](docs/RESULTADOS_DE_PRUEBAS.md) §6.
 
 ## Tecnologías
 
@@ -118,6 +119,6 @@ Todo está en español y distingue lo **Implementado**, lo **Propuesto** y lo **
 | [RESPALDO_Y_RECUPERACION.md](docs/RESPALDO_Y_RECUPERACION.md) | Respaldo, prueba de restauración y recuperación ante desastres |
 | [MANUAL_DE_USUARIO.md](docs/MANUAL_DE_USUARIO.md) | Guía para el ciudadano |
 | [MANUAL_ADMINISTRATIVO.md](docs/MANUAL_ADMINISTRATIVO.md) | Guía para funcionarios y administradores |
-| [GUIA_DE_SUSTENTACION.md](docs/GUIA_DE_SUSTENTACION.md) · [DEMO.md](docs/DEMO.md) | Exposición, demostración, preguntas probables, limitaciones y estado real |
+| [DEMO.md](docs/DEMO.md) | Guía rápida de demostración |
 | [JIRA_BACKLOG.csv](docs/JIRA_BACKLOG.csv) | Backlog exportable con las claves de Jira |
 

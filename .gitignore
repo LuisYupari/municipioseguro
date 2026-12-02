@@ -44,3 +44,6 @@ npm-debug.log*
 # Entregables personales (presentación, guion)
 entregables/
 MunicipioSeguro_entregables.zip
+
+# Guía de sustentación: solo local (decisión del autor, 2026-12-02)
+docs/GUIA_DE_SUSTENTACION.md
