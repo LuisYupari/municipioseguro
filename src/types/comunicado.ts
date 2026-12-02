@@ -55,6 +55,8 @@ export interface RespuestaVerificacion {
   vigencia?: Vigencia;
   contenido_comparado?: boolean;
   contenido_coincide?: boolean | null;
+  /** El mensaje incluía el pie oficial (código + enlace) y se excluyó de la comparación. */
+  pie_oficial_detectado?: boolean;
   hash_contenido_recibido?: string | null;
   comunicado?: ComunicadoPublico;
 }

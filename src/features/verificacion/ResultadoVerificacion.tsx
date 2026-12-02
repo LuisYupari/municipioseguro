@@ -120,6 +120,12 @@ export function ResultadoVerificacion({ respuesta }: { respuesta: RespuestaVerif
         </div>
       )}
 
+      {respuesta.pie_oficial_detectado && (
+        <p className="mt-2 text-xs text-tinta">
+          El mensaje incluía el pie oficial de MunicipioSeguro (código y enlace); se comparó el texto sin ese pie.
+        </p>
+      )}
+
       {c && <ResumenOficial c={c} destacar={respuesta.resultado === 'DISCREPANCIA_DETECTADA'} />}
 
       {respuesta.hash_contenido_recibido && c && (

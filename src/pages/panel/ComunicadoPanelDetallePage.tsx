@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { QRCodeSVG } from 'qrcode.react';
 import { ArrowLeft, CircleCheck, ExternalLink, FilePen, GitBranchPlus, Send, Trash2, Undo2 } from 'lucide-react';
 import { useConfirmacion } from '@/components/ui/Dialogo';
 import { Cargando, InsigniaVigencia, MensajeError } from '@/components/ui/Estado';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
-import { CATEGORIAS, calcularVigencia, enlaceOficial, formatearFecha, formatearFechaHora } from '@/lib/formato';
-import { BotonesCompartir } from '@/pages/ComunicadoPage';
+import { CATEGORIAS, calcularVigencia, formatearFecha, formatearFechaHora } from '@/lib/formato';
+import { Difusion } from '@/features/comunicados/Difusion';
 import { eliminarBorrador, obtenerComunicadoPanel, publicarBorrador, retirarComunicado } from '@/services/panel';
 
 export function ComunicadoPanelDetallePage() {
@@ -65,7 +64,7 @@ export function ComunicadoPanelDetallePage() {
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <article className="rounded-2xl border border-niebla bg-white p-5">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <InsigniaVigencia vigencia={vigencia} />
@@ -148,11 +147,16 @@ export function ComunicadoPanelDetallePage() {
         </article>
 
         {c.codigo_verificacion && (
-          <aside className="h-fit rounded-2xl border border-niebla bg-white p-5 text-center">
-            <QRCodeSVG value={enlaceOficial(c.codigo_verificacion)} size={170} className="mx-auto" title="Código QR del enlace oficial" />
-            <p className="mt-2 break-all text-xs text-pizarra">{enlaceOficial(c.codigo_verificacion)}</p>
-            <BotonesCompartir url={enlaceOficial(c.codigo_verificacion)} titulo={c.titulo} />
-            <Link to={`/c/${c.codigo_verificacion}`} target="_blank" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-acero">
+          <aside className="h-fit space-y-3">
+            {vigencia === 'vigente' ? (
+              <Difusion codigo={c.codigo_verificacion} contenido={c.contenido} titulo={c.titulo} />
+            ) : (
+              <p role="note" className="rounded-2xl border border-inactivo/30 bg-inactivo-bg p-4 text-sm text-tinta">
+                Este comunicado no está vigente ({vigencia}). <strong>No lo difundas.</strong> Los ciudadanos que lo
+                verifiquen verán que dejó de estar vigente.
+              </p>
+            )}
+            <Link to={`/c/${c.codigo_verificacion}`} target="_blank" className="inline-flex items-center gap-1 text-sm font-semibold text-acero">
               Ver página pública <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </aside>

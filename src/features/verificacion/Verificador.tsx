@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { KeyRound, Loader2, ScanSearch, TextSearch } from 'lucide-react';
 import { LIMITE_CONTENIDO, normalizarCodigo } from '@/lib/formato';
+import { extraerCodigo } from '@/lib/pieOficial';
 import { buscarPorContenido, verificarComunicado } from '@/services/comunicados';
 import type { RespuestaBusquedaContenido, RespuestaVerificacion } from '@/types/comunicado';
 import { ResultadoVerificacion } from './ResultadoVerificacion';
@@ -22,14 +23,26 @@ export function Verificador({ codigoInicial = '', autoVerificar = false }: Props
   const [cargando, setCargando] = useState(false);
   const [resultado, setResultado] = useState<RespuestaVerificacion | null>(null);
   const [busqueda, setBusqueda] = useState<RespuestaBusquedaContenido | null>(null);
+  const [codigoDetectado, setCodigoDetectado] = useState<string | null>(null);
   const yaAuto = useRef(false);
 
   async function ejecutar(cod: string, texto: string, m: Modo) {
     setErrorCampo(null);
     setResultado(null);
     setBusqueda(null);
+    setCodigoDetectado(null);
     if (texto.length > LIMITE_CONTENIDO) {
       setErrorCampo(`El texto no puede superar los ${LIMITE_CONTENIDO.toLocaleString('es-PE')} caracteres.`);
+      return;
+    }
+    // Si el mensaje pegado trae un código (p. ej. el pie oficial de WhatsApp) y no se
+    // escribió ninguno, se usa ese código para verificar el mensaje completo.
+    const enTexto = extraerCodigo(texto);
+    if ((m === 'texto' || !cod.trim()) && enTexto) {
+      setCodigoDetectado(enTexto);
+      setCargando(true);
+      setResultado(await verificarComunicado(enTexto, texto));
+      setCargando(false);
       return;
     }
     if (m === 'codigo') {
@@ -124,7 +137,7 @@ export function Verificador({ codigoInicial = '', autoVerificar = false }: Props
           <p className="mt-1 text-xs text-pizarra">
             {modo === 'codigo'
               ? 'Si lo pegas, compararemos el texto con el original para detectar modificaciones.'
-              : 'Buscaremos un comunicado oficial con exactamente el mismo texto.'}{' '}
+              : 'Si el mensaje trae un código MS-XXXX-XXXX-XXXX lo verificaremos con él; si no, buscaremos un comunicado con exactamente el mismo texto.'}{' '}
             No guardamos el texto que pegas.
           </p>
         </div>
@@ -145,6 +158,11 @@ export function Verificador({ codigoInicial = '', autoVerificar = false }: Props
         </button>
       </form>
 
+      {codigoDetectado && resultado && (
+        <p role="status" className="rounded-lg bg-niebla-50 px-3 py-2 text-sm text-marino">
+          Encontramos el código <span className="font-mono font-semibold">{codigoDetectado}</span> en el mensaje y lo verificamos con él.
+        </p>
+      )}
       {resultado && <ResultadoVerificacion respuesta={resultado} />}
       {busqueda && <ResultadoBusqueda respuesta={busqueda} />}
     </div>

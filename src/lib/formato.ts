@@ -57,9 +57,17 @@ export function normalizarCodigo(entrada: string): string | null {
   return `MS-${v.slice(0, 4)}-${v.slice(4, 8)}-${v.slice(8, 12)}`;
 }
 
+/** Dominio oficial de producción: debe coincidir con privado.dominio_oficial(). */
+export const DOMINIO_OFICIAL = 'https://municipioseguro.vercel.app';
+
+/**
+ * URL base de los enlaces oficiales y códigos QR. Por defecto el dominio de
+ * producción, para que un QR generado desde una vista previa o en local no
+ * apunte a un entorno de pruebas. VITE_SITE_URL permite cambiarlo.
+ */
 export function urlSitio(): string {
-  const env = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim();
-  return (env || window.location.origin).replace(/\/+$/, '');
+  const env = (import.meta.env?.VITE_SITE_URL as string | undefined)?.trim();
+  return (env || DOMINIO_OFICIAL).replace(/\/+$/, '');
 }
 
 export const enlaceOficial = (codigo: string) => `${urlSitio()}/c/${codigo}`;

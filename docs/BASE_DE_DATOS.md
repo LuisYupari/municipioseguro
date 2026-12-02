@@ -14,6 +14,8 @@
 | `20261201000200_integridad_y_auditoria.sql` | Normalización, SHA-256, códigos, triggers de integridad y auditoría |
 | `20261201000300_seguridad_rls.sql` | Funciones de contexto, RLS, privilegios mínimos |
 | `20261201000400_funciones_api.sql` | Motor de verificación, gestión de comunicados y usuarios, límites de abuso |
+| `20261201000500_registro_funcionarios.sql` | `registrar_usuario_institucional` (solo `service_role`, usada por la Edge Function) |
+| `20261202000600_pie_oficial.sql` | Reconocimiento del pie oficial de difusión en la verificación (ver `docs/SEGURIDAD.md` §1.4) |
 
 - **Datos de demostración:** `supabase/seed.sql` (ficticios, idempotente).
 - **Paquete para el SQL Editor:** `npm run db:paquete` → `supabase/dist/instalacion.sql`.
