@@ -1,10 +1,11 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useConfirmacion } from '@/components/ui/Dialogo';
 import { RutaProtegida } from '@/features/auth/RutaProtegida';
 import { useInactividad } from '@/hooks/useInactividad';
+import { AuditoriaPage } from '@/pages/panel/AuditoriaPage';
 import { ComunicadosPanelPage } from '@/pages/panel/ComunicadosPanelPage';
 import { MiCuentaPage } from '@/pages/panel/MiCuentaPage';
 import { UsuariosPage } from '@/pages/panel/UsuariosPage';
@@ -35,6 +36,7 @@ vi.mock('@/services/panel', () => ({
   listarComunicadosPanel: vi.fn(),
   obtenerEstadisticas: vi.fn(),
   listarUsuarios: vi.fn(),
+  listarAuditoria: vi.fn(),
   cambiarEstado: vi.fn(),
   cambiarRol: vi.fn(),
   crearFuncionario: vi.fn(),
@@ -132,6 +134,38 @@ describe('Gestión de usuarios', () => {
     await userEvent.click(dialogo.querySelector('button.bg-peligro') as HTMLButtonElement);
     expect(panel.cambiarEstado).toHaveBeenCalledWith('u-func', 'inactivo');
     expect(await screen.findByRole('status')).toHaveTextContent('Cuenta de Carlos Demo desactivada.');
+  });
+
+  it('cada usuario aparece una sola vez con su rol, estado, alta y acción juntos (sin tabla desplazable en celular)', async () => {
+    render(<MemoryRouter><UsuariosPage /></MemoryRouter>);
+    const lista = await screen.findByRole('list', { name: 'Funcionarios de la municipalidad' });
+    const tarjetas = within(lista).getAllByRole('listitem');
+    expect(tarjetas).toHaveLength(2);
+    const carlos = tarjetas.find((t) => t.textContent?.includes('Carlos Demo'))!;
+    expect(within(carlos).getByRole('combobox', { name: 'Rol de Carlos Demo' })).toBeEnabled();
+    expect(within(carlos).getByText('Activo')).toBeInTheDocument();
+    expect(within(carlos).getByRole('button', { name: 'Desactivar' })).toBeInTheDocument();
+    const ana = tarjetas.find((t) => t.textContent?.includes('Ana Admin'))!;
+    expect(within(ana).getByRole('combobox', { name: 'Rol de Ana Admin' })).toBeDisabled();
+    expect(within(ana).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+});
+
+describe('Auditoría', () => {
+  it('muestra los detalles con nombres legibles en español', async () => {
+    vi.mocked(panel.listarUsuarios).mockResolvedValue([]);
+    vi.mocked(panel.listarAuditoria).mockResolvedValue({
+      total: 1, hayMas: false,
+      datos: [{ id_auditoria: 'a1', id_usuario: 'u-func', id_comunicado: 'c1', accion: 'COMUNICADO_RETIRADO', fecha: '2026-12-02T13:00:00Z',
+        actor: { nombre: 'Carlos Demo' },
+        detalles: { titulo: 'Aviso', codigo_verificacion: 'MS-AAAA-BBBB-CCCC', estado_nuevo: 'retirado', motivo: 'Error', interno: 'no se muestra' } }],
+    });
+    render(<MemoryRouter><AuditoriaPage /></MemoryRouter>);
+    expect(await screen.findByText(
+      'Título: Aviso · Código de verificación: MS-AAAA-BBBB-CCCC · Estado nuevo: retirado · Motivo: Error',
+    )).toBeInTheDocument();
+    expect(screen.queryByText(/codigo verificacion|no se muestra/)).toBeNull();
   });
 });
 

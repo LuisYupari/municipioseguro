@@ -48,8 +48,9 @@ export function PanelLayout() {
             </button>
           </div>
         </div>
-        <nav aria-label="Panel" className="mx-auto max-w-6xl overflow-x-auto px-4 [scrollbar-width:none]">
-          <ul className="flex gap-1 whitespace-nowrap text-sm font-medium">
+        {/* En celular el menú pasa a dos líneas: todas las secciones quedan a la vista, sin desplazamiento oculto. */}
+        <nav aria-label="Panel" className="mx-auto max-w-6xl px-2 sm:px-4">
+          <ul className="flex flex-wrap gap-x-1 whitespace-nowrap text-sm font-medium">
             {items.map(({ to, label, icono: Icono, end }) => (
               <li key={to}>
                 <NavLink to={to} end={end}

@@ -40,7 +40,7 @@ export function ComunicadosPanelPage() {
         </Link>
       </div>
 
-      <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Filtrar por estado">
+      <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filtrar por estado">
         {PESTANAS.map((p) => (
           <button key={p.texto} role="tab" aria-selected={pestana === p.valor} onClick={() => setPestana(p.valor)}
             className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${pestana === p.valor ? 'bg-marino text-white' : 'bg-white text-pizarra ring-1 ring-niebla'}`}>
@@ -78,10 +78,13 @@ export function ComunicadosPanelPage() {
                   <p className="font-semibold text-marino">{c.titulo}</p>
                   <p className="text-xs text-pizarra">
                     {CATEGORIAS[c.categoria]} · {c.fecha_publicacion ? `Publicado ${formatearFecha(c.fecha_publicacion)}` : `Editado ${formatearFecha(c.updated_at)}`}
-                    {c.codigo_verificacion && <span className="ml-1 font-mono">· {c.codigo_verificacion}</span>}
+                    {/* El código nunca se parte en dos líneas: así se lee y se copia completo. */}
+                    {c.codigo_verificacion && <span className="ml-1 whitespace-nowrap font-mono">· {c.codigo_verificacion}</span>}
                   </p>
                 </div>
-                <InsigniaVigencia vigencia={calcularVigencia(c.estado, c.fecha_vencimiento)} />
+                <span className="self-start sm:self-auto sm:shrink-0">
+                  <InsigniaVigencia vigencia={calcularVigencia(c.estado, c.fecha_vencimiento)} />
+                </span>
               </Link>
             </li>
           ))}

@@ -8,6 +8,9 @@ import { formatearFecha } from '@/lib/formato';
 import { cambiarEstado, cambiarRol, crearFuncionario, listarUsuarios } from '@/services/panel';
 import type { Rol } from '@/types/panel';
 
+/** Columnas de la lista desde el tamaño "sm": nombre, rol, estado, alta, acciones. */
+const COLUMNAS = 'sm:grid-cols-[minmax(0,2fr)_9.5rem_6rem_minmax(0,1.2fr)_7rem] sm:gap-4';
+
 export function UsuariosPage() {
   const { perfil } = useAuth();
   const [recarga, setRecarga] = useState(0);
@@ -53,19 +56,24 @@ export function UsuariosPage() {
       {errorAccion && <MensajeError>{errorAccion}</MensajeError>}
       {aviso && <p role="status" className="rounded-lg bg-ok-bg p-3 text-sm font-medium text-ok">{aviso}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-niebla bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-niebla-50 text-xs uppercase text-pizarra">
-            <tr><th className="p-3">Nombre</th><th className="p-3">Rol</th><th className="p-3">Estado</th><th className="p-3">Alta</th><th className="p-3">Acciones</th></tr>
-          </thead>
-          <tbody className="divide-y divide-niebla">
+      {/*
+        Una sola estructura para todos los tamaños: en celular cada usuario es una
+        tarjeta (rol, estado y acción siempre visibles); desde "sm" es una fila de
+        cinco columnas. Así no se duplican controles ni se esconde "Desactivar"
+        detrás de un desplazamiento horizontal.
+      */}
+      <div className="overflow-hidden rounded-xl border border-niebla bg-white text-sm">
+        <div aria-hidden="true" className={`hidden bg-niebla-50 p-3 text-xs font-semibold uppercase text-pizarra sm:grid ${COLUMNAS}`}>
+          <span>Nombre</span><span>Rol</span><span>Estado</span><span>Alta</span><span>Acciones</span>
+        </div>
+        <ul className="divide-y divide-niebla" aria-label="Funcionarios de la municipalidad">
             {datos?.map((u) => {
               const yo = u.id_usuario === perfil?.id_usuario;
               const rol = u.rol?.nombre_rol ?? 'funcionario';
               return (
-                <tr key={u.id_usuario}>
-                  <td className="p-3"><p className="font-semibold text-marino">{u.nombre}{yo && ' (tú)'}</p><p className="text-xs text-pizarra">{u.correo}</p></td>
-                  <td className="p-3">
+                <li key={u.id_usuario} className={`flex flex-col gap-3 p-4 sm:grid sm:items-center sm:p-3 ${COLUMNAS}`}>
+                  <div className="min-w-0"><p className="font-semibold text-marino">{u.nombre}{yo && ' (tú)'}</p><p className="break-all text-xs text-pizarra">{u.correo}</p></div>
+                  <div className="flex flex-wrap items-center gap-2 sm:contents">
                     <select aria-label={`Rol de ${u.nombre}`} value={rol} disabled={yo || ocupado === u.id_usuario}
                       onChange={(e) => {
                         const nuevo = e.target.value as Rol;
@@ -75,16 +83,13 @@ export function UsuariosPage() {
                           textoConfirmar: 'Cambiar rol',
                         }, `Rol de ${u.nombre} actualizado a ${nuevo}.`);
                       }}
-                      className="rounded-lg border border-pizarra/30 bg-white px-2 py-1 text-sm">
+                      className="rounded-lg border border-pizarra/30 bg-white px-2 py-1 text-sm sm:justify-self-start">
                       <option value="funcionario">Funcionario</option>
                       <option value="administrador">Administrador</option>
                     </select>
-                  </td>
-                  <td className="p-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${u.estado === 'activo' ? 'bg-ok-bg text-ok' : 'bg-peligro-bg text-peligro'}`}>{u.estado === 'activo' ? 'Activo' : 'Inactivo'}</span>
-                  </td>
-                  <td className="p-3 text-xs text-pizarra">{formatearFecha(u.created_at)}</td>
-                  <td className="p-3">
+                    <span className={`justify-self-start rounded-full px-2 py-0.5 text-xs font-semibold ${u.estado === 'activo' ? 'bg-ok-bg text-ok' : 'bg-peligro-bg text-peligro'}`}>{u.estado === 'activo' ? 'Activo' : 'Inactivo'}</span>
+                    <span className="w-full text-xs text-pizarra sm:w-auto"><span className="sm:hidden">Alta: </span>{formatearFecha(u.created_at)}</span>
+                    <div>
                     {!yo && (
                       <button disabled={ocupado === u.id_usuario}
                         onClick={() => void ejecutar(u.id_usuario, () => cambiarEstado(u.id_usuario, u.estado === 'activo' ? 'inactivo' : 'activo'),
@@ -96,12 +101,12 @@ export function UsuariosPage() {
                         {u.estado === 'activo' ? 'Desactivar' : 'Activar'}
                       </button>
                     )}
-                  </td>
-                </tr>
+                    </div>
+                  </div>
+                </li>
               );
             })}
-          </tbody>
-        </table>
+        </ul>
       </div>
     </div>
   );

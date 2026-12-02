@@ -12,10 +12,21 @@ const ACCIONES = [
   'MUNICIPALIDAD_CREADA', 'MUNICIPALIDAD_ACTUALIZADA',
 ];
 
+/** Nombres legibles de los campos que la base de datos guarda en `detalles`. */
+const CAMPOS_DETALLE: [clave: string, etiqueta: string][] = [
+  ['titulo', 'Título'],
+  ['codigo_verificacion', 'Código de verificación'],
+  ['nombre', 'Nombre'],
+  ['rol_anterior', 'Rol anterior'],
+  ['rol_nuevo', 'Rol nuevo'],
+  ['estado_nuevo', 'Estado nuevo'],
+  ['motivo', 'Motivo'],
+];
+
 const describir = (d: Record<string, unknown>) =>
-  ['titulo', 'codigo_verificacion', 'nombre', 'rol_anterior', 'rol_nuevo', 'estado_nuevo', 'motivo']
-    .filter((k) => d[k] !== undefined && d[k] !== null)
-    .map((k) => `${k.replace(/_/g, ' ')}: ${String(d[k])}`)
+  CAMPOS_DETALLE
+    .filter(([k]) => d[k] !== undefined && d[k] !== null)
+    .map(([k, etiqueta]) => `${etiqueta}: ${String(d[k])}`)
     .join(' · ');
 
 export function AuditoriaPage() {
