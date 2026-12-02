@@ -83,6 +83,8 @@ En **Authentication → Sign In / Providers**:
    - En **Edge Functions → Deploy a new function → Via Editor**, escribe el nombre `crear-funcionario` (exactamente así).
    - Borra el código de ejemplo, pega el contenido de `supabase/functions/crear-funcionario/index.ts` y pulsa **Deploy function**.
    - No hace falta configurar secretos: Supabase entrega `SUPABASE_SERVICE_ROLE_KEY` solo al servidor de la función.
+   - **Actualizar la función** (cada vez que cambie `index.ts`): en **Edge Functions → crear-funcionario → Code**, reemplaza todo el código por el del archivo y pulsa **Deploy updates**.
+   - CORS: la función solo responde a `municipioseguro.vercel.app`, a las vistas previas de Vercel de este proyecto y a `localhost:5173`. Para otro dominio, crea el secreto `ORIGENES_PERMITIDOS` (lista separada por comas).
 
 > ⚠️ **Nunca** copies la clave `service_role` ni la `secret` (`sb_secret_...`) en `.env.local`. La aplicación las rechaza automáticamente.
 

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { KeyRound, Loader2, UserPlus } from 'lucide-react';
+import { useConfirmacion } from '@/components/ui/Dialogo';
 import { Cargando, MensajeError } from '@/components/ui/Estado';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
@@ -13,13 +14,22 @@ export function UsuariosPage() {
   const { datos, cargando, error } = useAsync(listarUsuarios, [recarga]);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const { confirmar, dialogo } = useConfirmacion();
 
-  async function ejecutar(id: string, fn: () => Promise<unknown>, confirmacion: string) {
-    if (!window.confirm(confirmacion)) return;
+  async function ejecutar(
+    id: string,
+    fn: () => Promise<unknown>,
+    confirmacion: Parameters<typeof confirmar>[0],
+    exito: string,
+  ) {
+    if (!(await confirmar(confirmacion))) return;
     setErrorAccion(null);
+    setAviso(null);
     setOcupado(id);
     try {
       await fn();
+      setAviso(exito);
       setRecarga((r) => r + 1);
     } catch (e) {
       setErrorAccion((e as Error).message);
@@ -30,6 +40,7 @@ export function UsuariosPage() {
 
   return (
     <div className="space-y-6">
+      {dialogo}
       <div>
         <h1 className="text-2xl font-bold text-marino">Funcionarios y roles</h1>
         <p className="text-sm text-pizarra">Usuarios de {perfil?.municipalidad.nombre}. No puedes cambiar tu propio rol ni desactivarte.</p>
@@ -40,6 +51,7 @@ export function UsuariosPage() {
       {cargando && <Cargando />}
       {error && <MensajeError>{error}</MensajeError>}
       {errorAccion && <MensajeError>{errorAccion}</MensajeError>}
+      {aviso && <p role="status" className="rounded-lg bg-ok-bg p-3 text-sm font-medium text-ok">{aviso}</p>}
 
       <div className="overflow-x-auto rounded-xl border border-niebla bg-white">
         <table className="w-full text-left text-sm">
@@ -55,7 +67,14 @@ export function UsuariosPage() {
                   <td className="p-3"><p className="font-semibold text-marino">{u.nombre}{yo && ' (tú)'}</p><p className="text-xs text-pizarra">{u.correo}</p></td>
                   <td className="p-3">
                     <select aria-label={`Rol de ${u.nombre}`} value={rol} disabled={yo || ocupado === u.id_usuario}
-                      onChange={(e) => void ejecutar(u.id_usuario, () => cambiarRol(u.id_usuario, e.target.value as Rol), `¿Cambiar el rol de ${u.nombre} a ${e.target.value}?`)}
+                      onChange={(e) => {
+                        const nuevo = e.target.value as Rol;
+                        void ejecutar(u.id_usuario, () => cambiarRol(u.id_usuario, nuevo), {
+                          titulo: 'Cambiar rol',
+                          mensaje: `${u.nombre} pasará a tener el rol de ${nuevo}. El cambio quedará registrado en la auditoría.`,
+                          textoConfirmar: 'Cambiar rol',
+                        }, `Rol de ${u.nombre} actualizado a ${nuevo}.`);
+                      }}
                       className="rounded-lg border border-pizarra/30 bg-white px-2 py-1 text-sm">
                       <option value="funcionario">Funcionario</option>
                       <option value="administrador">Administrador</option>
@@ -69,7 +88,10 @@ export function UsuariosPage() {
                     {!yo && (
                       <button disabled={ocupado === u.id_usuario}
                         onClick={() => void ejecutar(u.id_usuario, () => cambiarEstado(u.id_usuario, u.estado === 'activo' ? 'inactivo' : 'activo'),
-                          u.estado === 'activo' ? `¿Desactivar a ${u.nombre}? Perderá el acceso de inmediato.` : `¿Reactivar a ${u.nombre}?`)}
+                          u.estado === 'activo'
+                          ? { titulo: 'Desactivar cuenta', mensaje: `${u.nombre} perderá el acceso al panel de inmediato. Podrás reactivarla después.`, textoConfirmar: 'Desactivar', peligro: true }
+                          : { titulo: 'Reactivar cuenta', mensaje: `${u.nombre} recuperará el acceso al panel con su rol actual.`, textoConfirmar: 'Reactivar' },
+                          u.estado === 'activo' ? `Cuenta de ${u.nombre} desactivada.` : `Cuenta de ${u.nombre} reactivada.`)}
                         className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${u.estado === 'activo' ? 'border border-peligro text-peligro' : 'bg-turquesa text-white'}`}>
                         {u.estado === 'activo' ? 'Desactivar' : 'Activar'}
                       </button>
@@ -117,7 +139,7 @@ function NuevoUsuario({ onCreado }: { onCreado: () => void }) {
     return (
       <div role="status" className="rounded-xl border border-ok/30 bg-ok-bg p-4 text-sm text-tinta">
         <p className="flex items-center gap-2 font-semibold text-ok"><KeyRound className="h-4 w-4" aria-hidden="true" /> Cuenta creada</p>
-        <p className="mt-2">Entrega estos datos a la persona por un canal seguro. <strong>La contraseña temporal no volverá a mostrarse</strong> y no se guarda en la plataforma.</p>
+        <p className="mt-2">Entrega estos datos a la persona por un canal seguro. <strong>La contraseña temporal no volverá a mostrarse</strong> y no se guarda en la plataforma. Al ingresar, la persona debe cambiarla en <strong>Mi cuenta</strong>.</p>
         <p className="mt-2 font-mono">Correo: {credencial.correo}</p>
         <p className="font-mono">Contraseña temporal: {credencial.contrasena}</p>
         <button onClick={() => setCredencial(null)} className="mt-3 rounded-lg bg-marino px-3 py-1.5 text-xs font-semibold text-white">Entendido</button>

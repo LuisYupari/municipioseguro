@@ -1,3 +1,4 @@
+import { condicionTexto, condicionVigencia, unirCondiciones } from '@/lib/filtros';
 import { getSupabase } from '@/lib/supabase';
 import type {
   Categoria,
@@ -27,20 +28,11 @@ export interface FiltrosRegistro {
   categoria?: Categoria | '';
   desde?: string; // yyyy-mm-dd
   hasta?: string; // yyyy-mm-dd
-  /** Solo comunicados publicados y no vencidos (portada). */
-  soloVigentes?: boolean;
+  /** Filtro de vigencia aplicado en el servidor. */
+  vigencia?: '' | 'vigentes' | 'no_vigentes';
 }
 
 export const TAMANO_PAGINA = 20;
-
-/** Quita caracteres con significado especial en los filtros de PostgREST. */
-export function limpiarTextoBusqueda(texto: string): string {
-  return texto
-    .replace(/[,()*\\%:"']/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 80);
-}
 
 export async function listarComunicados(
   filtros: FiltrosRegistro = {},
@@ -53,15 +45,12 @@ export async function listarComunicados(
     .order('fecha_publicacion', { ascending: false })
     .range(pagina * TAMANO_PAGINA, pagina * TAMANO_PAGINA + TAMANO_PAGINA);
 
-  const texto = limpiarTextoBusqueda(filtros.texto ?? '');
-  if (texto) {
-    q = q.or(`titulo.ilike.*${texto}*,contenido.ilike.*${texto}*,codigo_verificacion.ilike.*${texto}*`);
-  }
-  if (filtros.soloVigentes) {
-    q = q
-      .eq('estado', 'publicado')
-      .or(`fecha_vencimiento.is.null,fecha_vencimiento.gt.${new Date().toISOString()}`);
-  }
+  const logico = unirCondiciones([
+    condicionTexto(filtros.texto ?? '', ['titulo', 'contenido', 'codigo_verificacion']),
+    filtros.vigencia === 'vigentes' ? condicionVigencia('vigente') : null,
+    filtros.vigencia === 'no_vigentes' ? condicionVigencia('no_vigente') : null,
+  ]);
+  if (logico) q = q.or(logico);
   if (filtros.idMunicipalidad) q = q.eq('id_municipalidad', filtros.idMunicipalidad);
   if (filtros.categoria) q = q.eq('categoria', filtros.categoria);
   if (filtros.desde) q = q.gte('fecha_publicacion', `${filtros.desde}T00:00:00-05:00`);

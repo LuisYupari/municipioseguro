@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal } from 'lucide-react';
 import { TarjetaComunicado } from '@/components/comunicados/TarjetaComunicado';
 import { Cargando, Contenedor, MensajeError } from '@/components/ui/Estado';
 import { useAsync } from '@/hooks/useAsync';
-import { CATEGORIAS, calcularVigencia } from '@/lib/formato';
+import { CATEGORIAS } from '@/lib/formato';
 import { listarComunicados, listarMunicipalidades } from '@/services/comunicados';
 import type { Categoria, ComunicadoPublico } from '@/types/comunicado';
 
@@ -18,21 +18,21 @@ export function RegistroPage() {
     categoria: (params.get('categoria') ?? '') as Categoria | '',
     desde: params.get('desde') ?? '',
     hasta: params.get('hasta') ?? '',
+    vigencia: (params.get('vigencia') ?? '') as FiltroVigencia,
   };
-  const vigencia = (params.get('vigencia') ?? '') as FiltroVigencia;
+  const vigencia = filtros.vigencia;
   const clave = params.toString();
 
   const [texto, setTexto] = useState(filtros.texto);
-  const [pagina, setPagina] = useState(0);
+  // La página pertenece a una combinación de filtros: al cambiar los filtros vuelve a 0
+  // sin disparar una segunda consulta.
+  const [paginaDe, setPaginaDe] = useState({ clave, n: 0 });
+  const pagina = paginaDe.clave === clave ? paginaDe.n : 0;
   const [items, setItems] = useState<ComunicadoPublico[]>([]);
   const [hayMas, setHayMas] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const munis = useAsync(listarMunicipalidades, []);
-
-  useEffect(() => {
-    setPagina(0);
-  }, [clave]);
 
   useEffect(() => {
     let activo = true;
@@ -64,11 +64,7 @@ export function RegistroPage() {
     actualizar('q', texto.trim());
   }
 
-  const visibles = items.filter((c) => {
-    if (!vigencia) return true;
-    const v = calcularVigencia(c.estado, c.fecha_vencimiento);
-    return vigencia === 'vigentes' ? v === 'vigente' : v !== 'vigente';
-  });
+  const visibles = items;
 
   const campo = 'mt-1 w-full rounded-lg border border-pizarra/30 bg-white px-3 py-2 text-sm';
 
@@ -169,7 +165,7 @@ export function RegistroPage() {
       {cargando && <Cargando />}
       {!cargando && hayMas && (
         <button
-          onClick={() => setPagina((p) => p + 1)}
+          onClick={() => setPaginaDe({ clave, n: pagina + 1 })}
           className="mx-auto mt-6 block rounded-lg border border-marino px-4 py-2 text-sm font-semibold text-marino hover:bg-niebla"
         >
           Cargar más comunicados

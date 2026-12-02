@@ -4,36 +4,32 @@ import { Search } from 'lucide-react';
 import { Cargando, InsigniaVigencia, MensajeError } from '@/components/ui/Estado';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
+import { useDebounce, usePaginado } from '@/hooks/usePaginado';
 import { CATEGORIAS, calcularVigencia, formatearFecha } from '@/lib/formato';
-import { listarComunicadosPanel } from '@/services/panel';
+import { listarComunicadosPanel, obtenerEstadisticas } from '@/services/panel';
 import type { Vigencia } from '@/types/comunicado';
+import type { Estadisticas } from '@/types/panel';
 
-const PESTANAS: { valor: Vigencia | ''; texto: string }[] = [
-  { valor: '', texto: 'Todos' },
-  { valor: 'vigente', texto: 'Publicados vigentes' },
-  { valor: 'borrador', texto: 'Borradores' },
-  { valor: 'vencido', texto: 'Vencidos' },
-  { valor: 'retirado', texto: 'Retirados' },
-  { valor: 'reemplazado', texto: 'Reemplazados' },
+const PESTANAS: { valor: Vigencia | ''; texto: string; conteo: keyof Estadisticas }[] = [
+  { valor: '', texto: 'Todos', conteo: 'total' },
+  { valor: 'vigente', texto: 'Publicados vigentes', conteo: 'vigentes' },
+  { valor: 'borrador', texto: 'Borradores', conteo: 'borradores' },
+  { valor: 'vencido', texto: 'Vencidos', conteo: 'vencidos' },
+  { valor: 'retirado', texto: 'Retirados', conteo: 'retirados' },
+  { valor: 'reemplazado', texto: 'Reemplazados', conteo: 'reemplazados' },
 ];
 
 export function ComunicadosPanelPage() {
   const { perfil } = useAuth();
   const idMuni = perfil!.municipalidad.id_municipalidad;
-  const { datos, cargando, error } = useAsync(() => listarComunicadosPanel(idMuni), [idMuni]);
   const [pestana, setPestana] = useState<Vigencia | ''>('');
   const [texto, setTexto] = useState('');
   const [soloMios, setSoloMios] = useState(false);
+  const textoBuscado = useDebounce(texto.trim());
 
-  const t = texto.trim().toLowerCase();
-  const filas = (datos ?? [])
-    .map((c) => ({ ...c, vigencia: calcularVigencia(c.estado, c.fecha_vencimiento) }))
-    .filter((c) => !pestana || c.vigencia === pestana)
-    .filter((c) => !soloMios || c.id_usuario === perfil!.id_usuario)
-    .filter((c) => !t || c.titulo.toLowerCase().includes(t) || (c.codigo_verificacion ?? '').toLowerCase().includes(t));
-
-  const conteo = (v: Vigencia | '') =>
-    (datos ?? []).filter((c) => !v || calcularVigencia(c.estado, c.fecha_vencimiento) === v).length;
+  const filtros = { vigencia: pestana, texto: textoBuscado, idAutor: soloMios ? perfil!.id_usuario : undefined };
+  const lista = usePaginado((p) => listarComunicadosPanel(idMuni, filtros, p), JSON.stringify(filtros));
+  const stats = useAsync(obtenerEstadisticas, [idMuni]);
 
   return (
     <div className="space-y-4">
@@ -44,11 +40,12 @@ export function ComunicadosPanelPage() {
         </Link>
       </div>
 
-      <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist">
+      <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Filtrar por estado">
         {PESTANAS.map((p) => (
           <button key={p.texto} role="tab" aria-selected={pestana === p.valor} onClick={() => setPestana(p.valor)}
             className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${pestana === p.valor ? 'bg-marino text-white' : 'bg-white text-pizarra ring-1 ring-niebla'}`}>
-            {p.texto} ({conteo(p.valor)})
+            {p.texto}
+            {stats.datos && ` (${stats.datos[p.conteo] ?? 0})`}
           </button>
         ))}
       </div>
@@ -57,7 +54,7 @@ export function ComunicadosPanelPage() {
         <label className="relative flex-1">
           <span className="sr-only">Buscar por título o código</span>
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pizarra" aria-hidden="true" />
-          <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar por título o código"
+          <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={80} placeholder="Buscar por título o código"
             className="w-full rounded-lg border border-pizarra/30 bg-white py-2 pl-9 pr-3 text-sm" />
         </label>
         <label className="flex items-center gap-2 text-sm text-pizarra">
@@ -65,26 +62,38 @@ export function ComunicadosPanelPage() {
         </label>
       </div>
 
-      {cargando && <Cargando />}
-      {error && <MensajeError>{error}</MensajeError>}
-      {datos && filas.length === 0 && <p className="py-6 text-center text-sm text-pizarra">No hay comunicados en esta vista.</p>}
+      {lista.error && <MensajeError>{lista.error}</MensajeError>}
+      {!lista.cargando && !lista.error && (
+        <p className="text-xs text-pizarra" aria-live="polite">
+          {lista.total === 0 ? 'No hay comunicados en esta vista.' : `Mostrando ${lista.items.length} de ${lista.total}.`}
+        </p>
+      )}
 
-      <ul className="divide-y divide-niebla overflow-hidden rounded-xl border border-niebla bg-white">
-        {filas.map((c) => (
-          <li key={c.id_comunicado}>
-            <Link to={`/panel/comunicados/${c.id_comunicado}`} className="flex flex-col gap-1 p-4 hover:bg-niebla-50 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-semibold text-marino">{c.titulo}</p>
-                <p className="text-xs text-pizarra">
-                  {CATEGORIAS[c.categoria]} · {c.fecha_publicacion ? `Publicado ${formatearFecha(c.fecha_publicacion)}` : `Editado ${formatearFecha(c.updated_at)}`}
-                  {c.codigo_verificacion && <span className="ml-1 font-mono">· {c.codigo_verificacion}</span>}
-                </p>
-              </div>
-              <InsigniaVigencia vigencia={c.vigencia} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {lista.items.length > 0 && (
+        <ul className="divide-y divide-niebla overflow-hidden rounded-xl border border-niebla bg-white">
+          {lista.items.map((c) => (
+            <li key={c.id_comunicado}>
+              <Link to={`/panel/comunicados/${c.id_comunicado}`} className="flex flex-col gap-1 p-4 hover:bg-niebla-50 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-semibold text-marino">{c.titulo}</p>
+                  <p className="text-xs text-pizarra">
+                    {CATEGORIAS[c.categoria]} · {c.fecha_publicacion ? `Publicado ${formatearFecha(c.fecha_publicacion)}` : `Editado ${formatearFecha(c.updated_at)}`}
+                    {c.codigo_verificacion && <span className="ml-1 font-mono">· {c.codigo_verificacion}</span>}
+                  </p>
+                </div>
+                <InsigniaVigencia vigencia={calcularVigencia(c.estado, c.fecha_vencimiento)} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {lista.cargando && <Cargando />}
+      {!lista.cargando && lista.hayMas && (
+        <button onClick={lista.cargarMas} className="mx-auto block rounded-lg border border-marino bg-white px-4 py-2 text-sm font-semibold text-marino hover:bg-niebla">
+          Cargar más
+        </button>
+      )}
     </div>
   );
 }

@@ -54,6 +54,7 @@ export const routes: RouteObject[] = [
           { path: 'comunicados/:id', element: panel(() => import('@/pages/panel/ComunicadoPanelDetallePage').then((m) => m.ComunicadoPanelDetallePage)) },
           { path: 'comunicados/:id/editar', element: diferida(() => import('@/pages/panel/ComunicadoFormPage').then((m) => m.ComunicadoFormPage), { modo: 'editar' as const }) },
           { path: 'comunicados/:id/version', element: diferida(() => import('@/pages/panel/ComunicadoFormPage').then((m) => m.ComunicadoFormPage), { modo: 'version' as const }) },
+          { path: 'cuenta', element: panel(() => import('@/pages/panel/MiCuentaPage').then((m) => m.MiCuentaPage)) },
           {
             path: 'usuarios',
             element: <RutaProtegida rol="administrador">{panel(() => import('@/pages/panel/UsuariosPage').then((m) => m.UsuariosPage))}</RutaProtegida>,

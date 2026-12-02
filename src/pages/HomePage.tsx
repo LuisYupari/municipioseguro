@@ -20,7 +20,7 @@ const consejos = [
 ];
 
 export function HomePage() {
-  const recientes = useAsync(() => listarComunicados({ soloVigentes: true }, 0).then((r) => r.datos.slice(0, 6)), []);
+  const recientes = useAsync(() => listarComunicados({ vigencia: 'vigentes' }, 0).then((r) => r.datos.slice(0, 6)), []);
 
   return (
     <>

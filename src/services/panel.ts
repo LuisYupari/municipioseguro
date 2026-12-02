@@ -1,5 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
+import { condicionTexto, condicionVigencia, unirCondiciones } from '@/lib/filtros';
 import { getSupabase } from '@/lib/supabase';
+import type { Vigencia } from '@/types/comunicado';
 import type {
   ComunicadoPanel,
   DatosComunicado,
@@ -41,15 +43,43 @@ export async function obtenerEstadisticas(): Promise<Estadisticas> {
   return data as Estadisticas;
 }
 
-export async function listarComunicadosPanel(idMunicipalidad: string): Promise<ComunicadoPanel[]> {
-  const { data, error } = await getSupabase()
+export const TAMANO_PAGINA_PANEL = 25;
+
+export interface FiltrosPanel {
+  vigencia?: Vigencia | '';
+  texto?: string;
+  /** Si se indica, solo los comunicados de este autor. */
+  idAutor?: string;
+}
+
+export interface Pagina<T> {
+  datos: T[];
+  total: number;
+  hayMas: boolean;
+}
+
+export async function listarComunicadosPanel(
+  idMunicipalidad: string,
+  filtros: FiltrosPanel = {},
+  pagina = 0,
+): Promise<Pagina<ComunicadoPanel>> {
+  const desde = pagina * TAMANO_PAGINA_PANEL;
+  let q = getSupabase()
     .from('comunicados')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('id_municipalidad', idMunicipalidad)
     .order('updated_at', { ascending: false })
-    .limit(300);
+    .range(desde, desde + TAMANO_PAGINA_PANEL - 1);
+  if (filtros.idAutor) q = q.eq('id_usuario', filtros.idAutor);
+  const logico = unirCondiciones([
+    filtros.vigencia ? condicionVigencia(filtros.vigencia) : null,
+    condicionTexto(filtros.texto ?? '', ['titulo', 'codigo_verificacion']),
+  ]);
+  if (logico) q = q.or(logico);
+  const { data, error, count } = await q;
   traducir(error);
-  return (data ?? []) as ComunicadoPanel[];
+  const total = count ?? 0;
+  return { datos: (data ?? []) as ComunicadoPanel[], total, hayMas: desde + (data?.length ?? 0) < total };
 }
 
 export async function obtenerComunicadoPanel(id: string): Promise<ComunicadoPanel | null> {
@@ -103,6 +133,30 @@ export const crearNuevaVersion = (idAnterior: string, d: DatosComunicado, motivo
     p_motivo: motivo,
   });
 
+// ------------------------- Mi cuenta -------------------------
+
+/**
+ * Cambia la contraseña del usuario autenticado. Primero vuelve a autenticarlo
+ * con la contraseña actual, para que una sesión abierta y desatendida no
+ * permita cambiarla.
+ */
+export async function cambiarContrasena(correo: string, actual: string, nueva: string): Promise<void> {
+  const sb = getSupabase();
+  const { error: errorAuth } = await sb.auth.signInWithPassword({ email: correo, password: actual });
+  if (errorAuth) {
+    if (errorAuth.status === 429) throw new ErrorPanel('Demasiados intentos. Espera unos minutos.');
+    throw new ErrorPanel('La contraseña actual no es correcta.');
+  }
+  const { error } = await sb.auth.updateUser({ password: nueva });
+  if (!error) return;
+  const codigo = (error as { code?: string }).code;
+  if (codigo === 'same_password') throw new ErrorPanel('La nueva contraseña debe ser distinta de la actual.');
+  if (codigo === 'weak_password') {
+    throw new ErrorPanel('El servidor rechazó la contraseña por ser débil. Usa una más larga y variada.');
+  }
+  throw new ErrorPanel('No fue posible cambiar la contraseña. Inténtalo nuevamente.');
+}
+
 // ------------------------- Administrador -------------------------
 
 export async function listarUsuarios(): Promise<UsuarioPanel[]> {
@@ -141,17 +195,27 @@ export interface FiltrosAuditoria {
   hasta?: string;
 }
 
-export async function listarAuditoria(f: FiltrosAuditoria): Promise<RegistroAuditoria[]> {
+export const TAMANO_PAGINA_AUDITORIA = 50;
+
+export async function listarAuditoria(f: FiltrosAuditoria, pagina = 0): Promise<Pagina<RegistroAuditoria>> {
+  const desde = pagina * TAMANO_PAGINA_AUDITORIA;
   let q = getSupabase()
     .from('auditoria')
-    .select('id_auditoria, id_usuario, id_comunicado, accion, detalles, fecha, actor:usuarios(nombre)')
+    .select('id_auditoria, id_usuario, id_comunicado, accion, detalles, fecha, actor:usuarios(nombre)', {
+      count: 'exact',
+    })
     .order('fecha', { ascending: false })
-    .limit(200);
+    .range(desde, desde + TAMANO_PAGINA_AUDITORIA - 1);
   if (f.idUsuario) q = q.eq('id_usuario', f.idUsuario);
   if (f.accion) q = q.eq('accion', f.accion);
   if (f.desde) q = q.gte('fecha', `${f.desde}T00:00:00-05:00`);
   if (f.hasta) q = q.lte('fecha', `${f.hasta}T23:59:59-05:00`);
-  const { data, error } = await q;
+  const { data, error, count } = await q;
   traducir(error);
-  return (data ?? []) as unknown as RegistroAuditoria[];
+  const total = count ?? 0;
+  return {
+    datos: (data ?? []) as unknown as RegistroAuditoria[],
+    total,
+    hayMas: desde + (data?.length ?? 0) < total,
+  };
 }

@@ -6,7 +6,7 @@ import { MensajeError } from '@/components/ui/Estado';
 import { useAuth } from '@/features/auth/AuthContext';
 
 export function LoginPage() {
-  const { sesion, perfil, iniciarSesion } = useAuth();
+  const { sesion, perfil, iniciarSesion, motivoCierre } = useAuth();
   const navegar = useNavigate();
   const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/panel';
   const [correo, setCorreo] = useState('');
@@ -37,6 +37,11 @@ export function LoginPage() {
         <h1 className="mt-3 text-2xl font-bold text-marino">Acceso institucional</h1>
         <p className="mt-1 text-sm text-pizarra">Solo para funcionarios y administradores autorizados.</p>
       </div>
+      {motivoCierre === 'inactividad' && (
+        <p role="status" className="mt-6 rounded-lg border border-aviso/30 bg-aviso-bg p-3 text-sm text-tinta">
+          Tu sesión se cerró automáticamente tras un periodo sin actividad. Vuelve a ingresar para continuar.
+        </p>
+      )}
       <form onSubmit={enviar} noValidate className="mt-6 space-y-4 rounded-2xl border border-niebla bg-white p-5 shadow-sm">
         <div>
           <label htmlFor="correo" className="block text-sm font-semibold text-marino">Correo institucional</label>

@@ -10,25 +10,52 @@
 //  4. Si el paso 3 falla, elimina la cuenta creada (sin cuentas huérfanas).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// CORS restringido a los orígenes de la propia aplicación (defensa en profundidad:
+// la autorización real la da el JWT del administrador). Se puede ampliar con el
+// secreto ORIGENES_PERMITIDOS="https://a.com,https://b.com".
+const ORIGENES_FIJOS = [
+  'https://municipioseguro.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...(Deno.env.get('ORIGENES_PERMITIDOS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
+];
+// Despliegues de vista previa de Vercel del mismo proyecto y cuenta.
+const PREVIEW_VERCEL = /^https:\/\/municipioseguro-[a-z0-9-]+-luisyupari\.vercel\.app$/;
 
-const responder = (estado: number, cuerpo: Record<string, unknown>) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, 'Content-Type': 'application/json' } });
-
-function contrasenaTemporal(): string {
-  const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  let s = '';
-  for (const b of bytes) s += alfabeto[b % alfabeto.length];
-  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}-${s.slice(12)}!`;
+function cabecerasCors(origen: string | null): Record<string, string> {
+  const base = {
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+  if (origen && (ORIGENES_FIJOS.includes(origen) || PREVIEW_VERCEL.test(origen))) {
+    return { ...base, 'Access-Control-Allow-Origin': origen };
+  }
+  return base; // Sin Allow-Origin: el navegador bloquea la respuesta para otros sitios.
 }
 
+// Contraseña temporal aleatoria (CSPRNG) con muestreo por rechazo para no introducir sesgo.
+function contrasenaTemporal(): string {
+  const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const limite = 256 - (256 % alfabeto.length);
+  let s = '';
+  while (s.length < 16) {
+    for (const b of crypto.getRandomValues(new Uint8Array(32))) {
+      if (b < limite && s.length < 16) s += alfabeto[b % alfabeto.length];
+    }
+  }
+  // Grupos legibles + un dígito y un símbolo garantizados.
+  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}-${s.slice(12)}7!`;
+}
+
+// Errores de la BD cuyo mensaje redactamos nosotros (seguros de mostrar).
+const CODIGOS_PROPIOS = new Set(['22023', '42501', 'P0001', 'P0002']);
+
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const cors = cabecerasCors(req.headers.get('Origin'));
+  const responder = (estado: number, cuerpo: Record<string, unknown>) =>
+    new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, 'Content-Type': 'application/json' } });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return responder(405, { error: 'Método no permitido.' });
 
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -82,7 +109,8 @@ Deno.serve(async (req) => {
   if (errPerfilNuevo) {
     // 4. Compensación: no dejar cuentas sin perfil.
     await admin.auth.admin.deleteUser(creado.user.id);
-    return responder(400, { error: errPerfilNuevo.message || 'No se pudo registrar el perfil.' });
+    const propio = CODIGOS_PROPIOS.has((errPerfilNuevo as { code?: string }).code ?? '');
+    return responder(400, { error: propio ? errPerfilNuevo.message : 'No se pudo registrar el perfil institucional.' });
   }
 
   // La contraseña temporal se muestra UNA vez al administrador; no se almacena.

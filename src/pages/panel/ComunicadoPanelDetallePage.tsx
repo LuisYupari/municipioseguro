@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowLeft, CircleCheck, ExternalLink, FilePen, GitBranchPlus, Send, Trash2, Undo2 } from 'lucide-react';
+import { useConfirmacion } from '@/components/ui/Dialogo';
 import { Cargando, InsigniaVigencia, MensajeError } from '@/components/ui/Estado';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
@@ -20,6 +21,7 @@ export function ComunicadoPanelDetallePage() {
   const [ocupado, setOcupado] = useState(false);
   const [retirando, setRetirando] = useState(false);
   const [motivo, setMotivo] = useState('');
+  const { confirmar, dialogo } = useConfirmacion();
 
   if (cargando) return <Cargando />;
   if (error) return <MensajeError>{error}</MensajeError>;
@@ -28,8 +30,12 @@ export function ComunicadoPanelDetallePage() {
   const vigencia = calcularVigencia(c.estado, c.fecha_vencimiento);
   const puedeGestionar = perfil?.rol === 'administrador' || c.id_usuario === perfil?.id_usuario;
 
-  async function accion(fn: () => Promise<unknown>, confirmacion?: string, despues?: () => void) {
-    if (confirmacion && !window.confirm(confirmacion)) return;
+  async function accion(
+    fn: () => Promise<unknown>,
+    confirmacion?: Parameters<typeof confirmar>[0],
+    despues?: () => void,
+  ) {
+    if (confirmacion && !(await confirmar(confirmacion))) return;
     setErrorAccion(null);
     setOcupado(true);
     try {
@@ -48,6 +54,7 @@ export function ComunicadoPanelDetallePage() {
 
   return (
     <div className="space-y-4">
+      {dialogo}
       <Link to="/panel/comunicados" className="inline-flex items-center gap-1 text-sm text-acero">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver a comunicados
       </Link>
@@ -81,13 +88,22 @@ export function ComunicadoPanelDetallePage() {
             <div className="mt-5 flex flex-wrap gap-2">
               {c.estado === 'borrador' && (
                 <>
-                  <button disabled={ocupado} onClick={() => void accion(() => publicarBorrador(c.id_comunicado), '¿Publicar este comunicado? Ya no podrá editarse.')} className={`${boton} bg-turquesa text-white`}>
+                  <button disabled={ocupado} onClick={() => void accion(() => publicarBorrador(c.id_comunicado), {
+                    titulo: '¿Publicar este comunicado?',
+                    mensaje: 'El servidor generará su código de verificación y su huella SHA-256. Una vez publicado no podrá editarse: solo retirarse o reemplazarse por una nueva versión.',
+                    textoConfirmar: 'Publicar',
+                  })} className={`${boton} bg-turquesa text-white`}>
                     <Send className="h-4 w-4" aria-hidden="true" /> Publicar
                   </button>
                   <Link to={`/panel/comunicados/${c.id_comunicado}/editar`} className={`${boton} border border-marino text-marino`}>
                     <FilePen className="h-4 w-4" aria-hidden="true" /> Editar
                   </Link>
-                  <button disabled={ocupado} onClick={() => void accion(() => eliminarBorrador(c.id_comunicado), '¿Eliminar este borrador?', () => navegar('/panel/comunicados'))} className={`${boton} border border-peligro text-peligro`}>
+                  <button disabled={ocupado} onClick={() => void accion(() => eliminarBorrador(c.id_comunicado), {
+                    titulo: '¿Eliminar este borrador?',
+                    mensaje: 'El borrador se eliminará de forma permanente. La eliminación quedará registrada en la auditoría.',
+                    textoConfirmar: 'Eliminar borrador',
+                    peligro: true,
+                  }, () => navegar('/panel/comunicados'))} className={`${boton} border border-peligro text-peligro`}>
                     <Trash2 className="h-4 w-4" aria-hidden="true" /> Eliminar borrador
                   </button>
                 </>
@@ -108,7 +124,17 @@ export function ComunicadoPanelDetallePage() {
           )}
 
           {retirando && (
-            <form onSubmit={(e) => { e.preventDefault(); void accion(() => retirarComunicado(c.id_comunicado, motivo)); }} className="mt-4 space-y-2 rounded-lg border border-peligro/30 bg-peligro-bg p-3">
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const m = motivo.trim();
+              if (m.length < 5) { setErrorAccion('Indica un motivo de retiro de al menos 5 caracteres.'); return; }
+              void accion(() => retirarComunicado(c.id_comunicado, m), {
+                titulo: '¿Retirar este comunicado?',
+                mensaje: 'Los ciudadanos verán que fue retirado y el motivo indicado. El retiro no se puede deshacer; si necesitas corregirlo, crea una nueva versión.',
+                textoConfirmar: 'Retirar comunicado',
+                peligro: true,
+              });
+            }} className="mt-4 space-y-2 rounded-lg border border-peligro/30 bg-peligro-bg p-3">
               <label className="block text-sm font-semibold text-peligro">
                 Motivo del retiro (visible para los ciudadanos)
                 <input value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={500} className="mt-1 w-full rounded-lg border border-pizarra/30 bg-white px-3 py-2 text-sm font-normal text-tinta" />
