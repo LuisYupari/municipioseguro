@@ -3,7 +3,7 @@
 | Elemento | Estado |
 |---|---|
 | Trazabilidad requisitos funcionales → historias → implementación → pruebas → evidencia | **Implementado** |
-| Trazabilidad de los requisitos de seguridad (reglas de seguridad del proyecto) | **Implementado** |
+| Trazabilidad de los requisitos de seguridad (RS-01 a RS-15) | **Implementado** |
 | Trazabilidad casos de uso ↔ historias | **Implementado** |
 
 **Cómo leer la matriz.** Cada fila parte de un requisito y llega a la prueba que lo comprueba. Todas las pruebas citadas se ejecutaron y se superaron el 2026-12-02; no se cita ninguna prueba que no exista.
@@ -44,7 +44,7 @@
 | RF-22 | Respaldar y restaurar las 5 entidades | HU-12 (MSEG-17) | — | `scripts/respaldo.mjs`, `scripts/restaurar-prueba.mjs` | `restauracion.test.ts` | Restauración 13/13 | Implementado (restauración en un 2.º proyecto Supabase: **Pendiente**) |
 | RF-23 | Publicar el repositorio y desplegar | T-01, T-02 (MSEG-18, 19) | `vercel.json` | — | — | E2E-22 (cabeceras), suite E2E en producción | Implementado |
 
-## 2. Requisitos de seguridad (reglas de seguridad del proyecto)
+## 2. Requisitos de seguridad del proyecto
 
 | Req. | Requisito | Control | Prueba | Estado |
 |---|---|---|---|---|
