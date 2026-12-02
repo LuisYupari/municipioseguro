@@ -55,6 +55,8 @@ Comprobar, con pruebas repetibles, cuatro cosas:
 
 ## 5. Trazabilidad con las historias de usuario
 
+La matriz completa, que une cada requisito funcional y de seguridad con su implementación, sus pruebas y su evidencia, está en [`TRAZABILIDAD.md`](TRAZABILIDAD.md).
+
 | HU | Pruebas |
 |---|---|
 | HU-01 Consultar comunicados | E2E-01, E2E-09, E2E-10, GES-02, `tests/db/rls.test.ts` |

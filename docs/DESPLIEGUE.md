@@ -6,6 +6,7 @@
 | 2. GitHub | **Implementado:** <https://github.com/LuisYupari/municipioseguro> (público) |
 | 3. Vercel | **Implementado:** <https://municipioseguro.vercel.app>, despliegue automático desde `main`; 46/46 pruebas E2E en producción |
 | 4. Operación (pausa del plan gratuito, respaldos) | **Implementado:** procedimiento documentado en §4 y en `RESPALDO_Y_RECUPERACION.md` |
+| 5. Proceso de despliegue (diagrama) | **Implementado** (Fase 8). Integración continua en GitHub Actions: **Propuesto** |
 
 > Limitación del entorno académico: con el plan gratuito se dispone de un único proyecto
 > Supabase para la demostración. Por eso el sistema usa **exclusivamente datos ficticios**.
@@ -204,3 +205,40 @@ npm run test:e2e
 ```
 
 Ejecuta las pruebas en el navegador contra producción, en escritorio y en móvil. El resultado esperado es *"46 passed"* y *"2 skipped"* (las 2 omitidas solo aplican a escritorio).
+
+---
+
+## 5. Proceso de despliegue (diagrama)
+
+No hay integración continua en GitHub Actions: las pruebas se ejecutan en el equipo del autor **antes** de cada `git push`, y después las pruebas E2E se ejecutan contra producción. Los cambios de la base de datos y de la Edge Function se instalan a mano en Supabase, porque el plan gratuito no se conecta con el repositorio.
+
+```mermaid
+flowchart TD
+    A["Cambio en el código<br/>(equipo del autor)"] --> B["npm run build · npm run lint<br/>npm run typecheck · npm test"]
+    B -->|"algún fallo"| A
+    B -->|"todo correcto"| C{"¿Incluye una migración<br/>o la Edge Function?"}
+    C -->|"sí"| D["node scripts/respaldo.mjs<br/>(respaldo previo)"]
+    D --> E["Supabase SQL Editor:<br/>ejecutar solo la migración nueva<br/>· Edge Functions: Deploy updates"]
+    E --> F
+    C -->|"no"| F["git commit y git push a main"]
+    F --> G["GitHub<br/>LuisYupari/municipioseguro"]
+    G -->|"webhook"| H["Vercel: npm run build"]
+    H -->|"error de compilación"| X["El despliegue anterior<br/>sigue en producción"]
+    H -->|"correcto"| I["Producción<br/>municipioseguro.vercel.app"]
+    G -.->|"otra rama o PR"| P["Vercel Preview<br/>(URL de prueba)"]
+    I --> J["npm run test:e2e<br/>(esperado: 46 passed, 2 skipped)"]
+    J -->|"falla"| K["Vercel: Instant Rollback<br/>y corregir"]
+    K --> A
+    J -->|"correcto"| L["Actualizar evidencias<br/>y documentación"]
+```
+
+| Paso | Herramienta | Quién | Evidencia |
+|---|---|---|---|
+| Pruebas locales | Vitest, ESLint, TypeScript | Autor | `npm test`: 159/159 |
+| Respaldo previo | `scripts/respaldo.mjs` | Autor | `backups/` (fuera de Git) |
+| Migración / Edge Function | Supabase SQL Editor y editor de funciones | Autor | Tabla de §1.8 |
+| Publicación | GitHub → Vercel (automático) | Vercel | Pestaña **Deployments** |
+| Verificación en producción | Playwright (Edge, escritorio y Pixel 7) | Autor | 46/46 |
+| Reversión | *Instant Rollback* de Vercel; migración correctiva en la BD | Autor | §3 |
+
+**Propuesto:** ejecutar `npm test` en GitHub Actions en cada *pull request* y aplicar las migraciones con la CLI de Supabase.

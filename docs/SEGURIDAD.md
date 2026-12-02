@@ -3,7 +3,8 @@
 | Sección | Estado |
 |---|---|
 | 1. Motor de verificación (integridad de comunicados) | **Implementado** y probado (Fase 5) |
-| 2. Resumen de controles por pilar de la tríada CIA | Implementado. La ampliación con OWASP Top 10 y el modelo de amenazas queda para la Fase 8 |
+| 2. Resumen de controles por pilar de la tríada CIA | **Implementado** |
+| 3. Modelo de amenazas (STRIDE) y análisis OWASP Top 10 | **Implementado** en [`MODELO_DE_AMENAZAS.md`](MODELO_DE_AMENAZAS.md) (Fase 8) |
 
 ---
 
@@ -144,6 +145,13 @@ sequenceDiagram
 |---|---|
 | **Confidencialidad** | Supabase Auth; RBAC basado en la tabla `usuarios`, nunca en `user_metadata`; RLS en todas las tablas; aislamiento por municipalidad mediante claves foráneas compuestas; privilegios mínimos (anon y authenticated sin escritura directa); `service_role` solo en la Edge Function; cierre de sesión tras 30 minutos de inactividad; cambio de contraseña con reautenticación |
 | **Integridad** | SHA-256 calculado en el servidor; códigos únicos; validación en el navegador y en la base de datos; restricciones y triggers; inmutabilidad y versionado; auditoría que no se puede modificar ni borrar; operaciones en transacciones |
-| **Disponibilidad** | Manejo de errores sin detalles internos; límites de solicitudes; carga diferida de páginas; despliegue con *rollback* en Vercel. El procedimiento de respaldo y restauración está **pendiente** (HU-12, Fase 6) |
+| **Disponibilidad** | Manejo de errores sin detalles internos; límites de solicitudes; carga diferida de páginas; despliegue con *rollback* en Vercel; respaldo lógico con huella SHA-256 y restauración probada (13/13, HU-12). Respaldo diario automático: **Propuesto** |
 
-**Pendiente (Fase 8):** el análisis completo frente a OWASP Top 10 y el modelo de amenazas (`docs/MODELO_DE_AMENAZAS.md`).
+## 3. Modelo de amenazas y OWASP Top 10
+
+El análisis completo está en [`MODELO_DE_AMENAZAS.md`](MODELO_DE_AMENAZAS.md):
+
+- activos, actores de amenaza y límites de confianza (§1 a §3);
+- análisis STRIDE del portal, del panel, de la Edge Function y de la base de datos (§4);
+- las diez categorías de OWASP Top 10:2021, con el control y la evidencia de cada una (§5). Ocho quedan mitigadas; A07 (sin MFA) y A09 (sin alertas automáticas) quedan **parciales**;
+- riesgos residuales y controles **propuestos** (§6).

@@ -1,7 +1,8 @@
 # Base de datos — MunicipioSeguro
 
-> Estado: **Implementado** (Fase 2) y probado localmente sobre PostgreSQL (PGlite).
-> **Pendiente:** validación sobre el proyecto Supabase real.
+> Estado: **Implementado** (fases 2, 4 y 5). Probado localmente sobre PostgreSQL (PGlite) y validado en el
+> proyecto Supabase real (rol anon el 2026-12-01; 36/36 pruebas con sesiones reales el 2026-12-02).
+> Arquitectura general: [`ARQUITECTURA.md`](ARQUITECTURA.md). Amenazas: [`MODELO_DE_AMENAZAS.md`](MODELO_DE_AMENAZAS.md).
 
 ## 1. Visión general
 
@@ -323,7 +324,7 @@ Resultados de `verificar_comunicado`:
 
 1. Las cuentas se crean en **Supabase → Authentication → Users**, con contraseñas que no se guardan en el repositorio.
 2. Su perfil institucional se vincula ejecutando `privado.aprovisionar_usuario(correo, nombre, id_municipalidad, rol)` desde el **SQL Editor**, como propietario de la base de datos. Esta función no se puede ejecutar desde la API.
-3. La creación de funcionarios desde el panel del administrador se implementará en la Fase 4 mediante una Edge Function con `service_role`, del lado del servidor.
+3. Los demás funcionarios los crea un administrador desde el panel (**Usuarios → Registrar funcionario**). El panel llama a la Edge Function `crear-funcionario`, que usa `service_role` solo en el servidor, y esta a `registrar_usuario_institucional` (migración 5). Ver [`MANUAL_ADMINISTRATIVO.md`](MANUAL_ADMINISTRATIVO.md) §7.
 
 ## 10. Pruebas
 
@@ -332,6 +333,6 @@ npm run test:db
 ```
 
 - **Qué ejecutan:** las migraciones reales sobre PostgreSQL en memoria (PGlite), con los roles `anon`, `authenticated` y `service_role`, y con los mismos privilegios por defecto que concede Supabase.
-- **Archivos:** `tests/db/` contiene `smoke`, `integridad`, `rls`, `verificacion` y `gestion`.
-- **Resultados:** los documenta `docs/RESULTADOS_DE_PRUEBAS.md`, que se creará en la Fase 6.
-- **Limitación:** PGlite reproduce PostgreSQL, pero no la capa HTTP de Supabase (PostgREST, GoTrue, cabeceras reales de IP). Esas pruebas se repetirán contra el proyecto Supabase real.
+- **Archivos:** `tests/db/` contiene `smoke`, `integridad`, `rls`, `verificacion`, `gestion`, `pie-oficial` y `restauracion`.
+- **Resultados:** [`RESULTADOS_DE_PRUEBAS.md`](RESULTADOS_DE_PRUEBAS.md) (159/159 pruebas locales, incluidas las de BD).
+- **Limitación:** PGlite reproduce PostgreSQL, pero no la capa HTTP de Supabase (PostgREST, GoTrue, cabeceras reales de IP). Por eso las pruebas de permisos se repitieron con sesiones reales contra Supabase (`scripts/pruebas-supabase-real.mjs`, 36/36).

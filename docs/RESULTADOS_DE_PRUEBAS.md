@@ -90,3 +90,19 @@ Ejemplos de resultados observados:
 - Las pruebas reales se ejecutan en el único proyecto Supabase, que es también el de la demostración publicada. Por eso quedan comunicados de prueba **reemplazados o retirados** en el registro público; los publicados no se borran, por diseño.
 - No se ejecutaron pruebas de carga ni un pentest externo (**Propuesto**).
 - La restauración se comprobó en una base PostgreSQL nueva (PGlite) con el mismo SQL. La restauración en un segundo proyecto Supabase está **Pendiente** (ver `RESPALDO_Y_RECUPERACION.md` §4).
+
+## 7. Comprobación al cierre de la Fase 8 (2026-12-02)
+
+La Fase 8 solo cambió documentación, capturas y un script de capturas (`scripts/capturas-portal.mjs`); no cambió el código de la aplicación ni la base de datos. Antes de cerrarla se volvió a ejecutar:
+
+| Comprobación | Resultado observado |
+|---|---|
+| `npm run build` | Compilación correcta. Persiste el aviso de Vite sobre el tamaño de un fragmento, que no es un error |
+| `npm run lint` | Sin errores ni advertencias |
+| `npm test` | **159/159** superadas (14 archivos) |
+| `npm audit` | **0 vulnerabilidades** |
+| Capturas del portal en producción (`node scripts/capturas-portal.mjs`, Pixel 7) | Los 5 códigos de demostración dieron el resultado esperado: encontrado, verificado, discrepancia, no registrado y no vigente |
+
+Las pruebas E2E (46/46) y las pruebas con sesiones reales (36/36) no se repitieron, porque la aplicación no cambió desde su última ejecución.
+
+La relación entre cada requisito y sus pruebas está en [`TRAZABILIDAD.md`](TRAZABILIDAD.md).
