@@ -2,9 +2,10 @@
 
 | Sección | Estado |
 |---|---|
-| 1. Supabase (base de datos y autenticación) | Ejecutado: migraciones 1–4 y seed validados (ver `docs/evidencias/`). Migración 5 y Edge Function pendientes |
-| 2. GitHub | Hecho: <https://github.com/LuisYupari/municipioseguro> (público) |
-| 3. Vercel | Proyecto `municipioseguro` creado e integrado con GitHub (rama `main`) |
+| 1. Supabase (base de datos y autenticación) | **Implementado:** migraciones 1–6, seed y Edge Function `crear-funcionario` (con CORS restringido) instaladas y validadas el 2026-12-02 (36/36 pruebas autenticadas, ver `docs/evidencias/`) |
+| 2. GitHub | **Implementado:** <https://github.com/LuisYupari/municipioseguro> (público) |
+| 3. Vercel | **Implementado:** <https://municipioseguro.vercel.app>, despliegue automático desde `main`; 46/46 pruebas E2E en producción |
+| 4. Operación (pausa del plan gratuito, respaldos) | **Implementado:** procedimiento documentado en §4 y en `RESPALDO_Y_RECUPERACION.md` |
 
 > Limitación del entorno académico: con el plan gratuito se dispone de un único proyecto
 > Supabase para la demostración. Por eso el sistema usa **exclusivamente datos ficticios**.
@@ -31,7 +32,7 @@
    npm run db:paquete
    ```
 
-   Esto crea `supabase/dist/instalacion.sql`, que contiene todas las migraciones en orden.
+   Esto crea `supabase/dist/instalacion.sql`, que contiene **todas** las migraciones en orden (hoy son 6, de `…000100_esquema_base` a `…000600_pie_oficial`). En una instalación nueva no hace falta ejecutarlas una por una.
 2. En Supabase, abre **SQL Editor** → **New query**.
 3. Abre `supabase/dist/instalacion.sql`, copia **todo** su contenido, pégalo y pulsa **Run**.
 4. Al final debe aparecer una fila con este resultado:
@@ -63,6 +64,12 @@ En **Authentication → Sign In / Providers**:
 
 - Desactiva **Allow new users to sign up**. Solo se crean cuentas mediante el aprovisionamiento seguro.
 - Deja activado el proveedor **Email**.
+- Haz clic en **Email** para desplegar sus opciones. Allí:
+  - en **Minimum password length**, escribe **10**;
+  - en **Password requirements**, si aparece, elige **Letters and digits**;
+  - pulsa **Save**.
+
+  Así Supabase aplica la misma regla que la aplicación (mínimo 10 caracteres, con letras y números), incluso si alguien intenta saltarse la aplicación y llamar directamente a la API.
 
 ### 1.6 Conectar el frontend
 
@@ -76,15 +83,28 @@ En **Authentication → Sign In / Providers**:
 
 4. Edita `.env.local` y reemplaza `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` por los valores copiados.
 
-### 1.7 Gestión de funcionarios desde el panel (Fase 4)
+### 1.7 Gestión de funcionarios desde el panel: Edge Function
 
-1. **Migración 5.** En **SQL Editor → New query**, pega el contenido de `supabase/migrations/20261201000500_registro_funcionarios.sql` y pulsa **Run**. Debe mostrar *Success. No rows returned*.
-2. **Edge Function.**
+1. **Edge Function.**
    - En **Edge Functions → Deploy a new function → Via Editor**, escribe el nombre `crear-funcionario` (exactamente así).
    - Borra el código de ejemplo, pega el contenido de `supabase/functions/crear-funcionario/index.ts` y pulsa **Deploy function**.
    - No hace falta configurar secretos: Supabase entrega `SUPABASE_SERVICE_ROLE_KEY` solo al servidor de la función.
    - **Actualizar la función** (cada vez que cambie `index.ts`): en **Edge Functions → crear-funcionario → Code**, reemplaza todo el código por el del archivo y pulsa **Deploy updates**.
    - CORS: la función solo responde a `municipioseguro.vercel.app`, a las vistas previas de Vercel de este proyecto y a `localhost:5173`. Para otro dominio, crea el secreto `ORIGENES_PERMITIDOS` (lista separada por comas).
+
+### 1.8 Actualizar una instalación que ya existe (nueva migración)
+
+Las migraciones ya aplicadas **no se vuelven a ejecutar ni se editan**. Cuando el repositorio tenga una migración nueva, se instala solo esa:
+
+1. En Supabase, abre **SQL Editor → New query**.
+2. En la carpeta `supabase/migrations/` del proyecto, abre el archivo nuevo con el Bloc de notas, selecciona todo (`Ctrl+A`), cópialo (`Ctrl+C`) y pégalo en Supabase (`Ctrl+V`).
+3. Pulsa **Run**. Debe aparecer *Success. No rows returned*. Si aparece un error en rojo, no ejecutes nada más y copia el mensaje para revisarlo.
+
+| Migración | Contenido | Instalada en el proyecto de demostración |
+|---|---|---|
+| `20261201000100` a `…000400` | Esquema, integridad, auditoría, RLS y funciones de la API | Sí (2026-12-01) |
+| `20261201000500_registro_funcionarios` | Alta de funcionarios (usada por la Edge Function) | Sí (2026-12-02) |
+| `20261202000600_pie_oficial` | Pie oficial de difusión y detección del código | Sí (2026-12-02) |
 
 > ⚠️ **Nunca** copies la clave `service_role` ni la `secret` (`sb_secret_...`) en `.env.local`. La aplicación las rechaza automáticamente.
 
@@ -148,3 +168,38 @@ En **Authentication → Sign In / Providers**:
 2. Busca el último despliegue que funcionaba y pulsa **⋯ → Promote to Production** (o **Instant Rollback**).
 3. El cambio es inmediato y no requiere recompilar.
 4. Después corrige el error en el código y vuelve a hacer `git push`.
+
+El rollback de Vercel solo revierte el **frontend**. Los cambios de la base de datos se corrigen con una migración nueva. Si se perdieran datos, se usa el respaldo (ver `RESPALDO_Y_RECUPERACION.md`).
+
+---
+
+## 4. Operación y mantenimiento
+
+### 4.1 Pausa automática del plan gratuito de Supabase
+
+Supabase **pausa** los proyectos gratuitos que pasan **7 días sin actividad**. Mientras está pausado, el sitio sigue abriendo, pero el registro muestra *"No fue posible conectarse con el registro oficial"* y el verificador muestra **ERROR DE VERIFICACIÓN**.
+
+**Cómo evitarlo:** uno o dos días antes de una demostración o sustentación:
+
+1. Abre <https://municipioseguro.vercel.app>.
+2. Pulsa **Registro** y comprueba que aparece la lista de comunicados.
+3. Verifica cualquier código de la lista.
+
+**Si ya está pausado:**
+
+1. Entra a <https://supabase.com/dashboard> y abre el proyecto **municipioseguro**. Verás un aviso *"Project is paused"*.
+2. Pulsa **Restore project** y espera unos minutos, hasta que el estado cambie a **Healthy**.
+3. Los datos, las cuentas y la Edge Function se conservan. No hay que reinstalar nada.
+4. Repite la comprobación anterior en el sitio.
+
+### 4.2 Respaldos
+
+Antes de cambios importantes (por ejemplo, una migración nueva) y, como mínimo, antes de cada entrega, ejecuta `node scripts/respaldo.mjs`. El procedimiento completo y la prueba de restauración están en [`RESPALDO_Y_RECUPERACION.md`](RESPALDO_Y_RECUPERACION.md).
+
+### 4.3 Comprobar el despliegue después de un cambio
+
+```powershell
+npm run test:e2e
+```
+
+Ejecuta las pruebas en el navegador contra producción, en escritorio y en móvil. El resultado esperado es *"46 passed"* y *"2 skipped"* (las 2 omitidas solo aplican a escritorio).
