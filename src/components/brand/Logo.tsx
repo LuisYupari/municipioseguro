@@ -53,7 +53,7 @@ export function Logo({ variant = 'oscuro', showSlogan = false }: LogoProps) {
       <LogoMark className="h-9 w-9 shrink-0" title="" />
       <span className="flex flex-col leading-tight">
         <span className={`text-lg font-bold tracking-tight ${nameColor}`}>
-          Municipio<span className="text-turquesa">Seguro</span>
+          Municipio<span className={variant === 'oscuro' ? 'text-turquesa' : 'text-turquesa-claro'}>Seguro</span>
         </span>
         {showSlogan && <span className={`text-xs ${sloganColor}`}>Verifica antes de confiar</span>}
       </span>

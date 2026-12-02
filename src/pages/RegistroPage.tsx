@@ -88,7 +88,7 @@ export function RegistroPage() {
           className="w-full rounded-lg border border-pizarra/30 px-3 py-2.5 text-base"
         />
         <button className="flex items-center gap-1.5 rounded-lg bg-marino px-4 text-sm font-semibold text-white hover:bg-marino-700">
-          <Search className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Buscar</span>
+          <Search className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">Buscar</span>
         </button>
       </form>
 

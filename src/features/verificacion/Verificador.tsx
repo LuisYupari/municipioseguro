@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { KeyRound, Loader2, ScanSearch, TextSearch } from 'lucide-react';
 import { LIMITE_CONTENIDO, normalizarCodigo } from '@/lib/formato';
 import { extraerCodigo } from '@/lib/pieOficial';
@@ -25,6 +25,10 @@ export function Verificador({ codigoInicial = '', autoVerificar = false }: Props
   const [busqueda, setBusqueda] = useState<RespuestaBusquedaContenido | null>(null);
   const [codigoDetectado, setCodigoDetectado] = useState<string | null>(null);
   const yaAuto = useRef(false);
+  // IDs únicos: el verificador puede aparecer en varias páginas y no debe
+  // chocar con otros elementos (p. ej. <main id="contenido">).
+  const idCodigo = useId();
+  const idTexto = useId();
 
   async function ejecutar(cod: string, texto: string, m: Modo) {
     setErrorCampo(null);
@@ -103,11 +107,11 @@ export function Verificador({ codigoInicial = '', autoVerificar = false }: Props
 
         {modo === 'codigo' && (
           <div className="mb-4">
-            <label htmlFor="codigo" className="block text-sm font-semibold text-marino">
+            <label htmlFor={idCodigo} className="block text-sm font-semibold text-marino">
               Código de verificación
             </label>
             <input
-              id="codigo"
+              id={idCodigo}
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
               placeholder="MS-XXXX-XXXX-XXXX"
@@ -122,11 +126,11 @@ export function Verificador({ codigoInicial = '', autoVerificar = false }: Props
         )}
 
         <div>
-          <label htmlFor="contenido" className="block text-sm font-semibold text-marino">
+          <label htmlFor={idTexto} className="block text-sm font-semibold text-marino">
             {modo === 'codigo' ? 'Texto del mensaje recibido (opcional)' : 'Texto del mensaje recibido'}
           </label>
           <textarea
-            id="contenido"
+            id={idTexto}
             value={contenido}
             onChange={(e) => setContenido(e.target.value)}
             rows={modo === 'codigo' ? 4 : 6}

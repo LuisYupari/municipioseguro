@@ -9,18 +9,27 @@
   --color-marino: #253d61;
   --color-marino-700: #1c2f4b;
   --color-marino-900: #121f33;
-  --color-turquesa: #168a88;
-  --color-turquesa-700: #0f6b69;
-  --color-acero: #397d9a;
+  /*
+   * Accesibilidad (WCAG 2.1 AA, contraste ≥ 4.5:1 para texto): #168A88 da 4.18:1
+   * sobre blanco y #397D9A, aunque llega a 4.59:1 sobre blanco, baja a 3.8–4.4:1
+   * sobre los fondos tintados. Se usan variantes del mismo matiz, más oscuras, para texto
+   * y botones; el tono original se conserva para gráficos (logotipo), donde
+   * basta 3:1. Verificado con axe-core (tests/e2e/accesibilidad.spec.ts).
+   */
+  --color-turquesa-marca: #168a88;
+  --color-turquesa: #127472;
+  --color-turquesa-700: #0e5c5a;
+  --color-turquesa-claro: #2bb3b0; /* sobre fondos oscuros (pie de página) */
+  --color-acero: #336f89;
   --color-niebla: #e2ebf6;
   --color-niebla-50: #f4f7fb;
   --color-pizarra: #526579;
   --color-tinta: #1a2433;
 
   /* Estados de verificación */
-  --color-ok: #15803d;
+  --color-ok: #166534;
   --color-ok-bg: #ecfdf3;
-  --color-aviso: #a16207;
+  --color-aviso: #854d0e;
   --color-aviso-bg: #fefbe8;
   --color-peligro: #b42318;
   --color-peligro-bg: #fef3f2;
