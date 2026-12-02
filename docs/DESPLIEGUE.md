@@ -69,6 +69,7 @@ En **Authentication → Sign In / Providers**:
   - en **Password requirements**, si aparece, elige **Letters and digits**;
   - pulsa **Save**.
 
+  En el proyecto de demostración está configurado en 10 (verificado el 2026-12-02).
   Así Supabase aplica la misma regla que la aplicación (mínimo 10 caracteres, con letras y números), incluso si alguien intenta saltarse la aplicación y llamar directamente a la API.
 
 ### 1.6 Conectar el frontend
