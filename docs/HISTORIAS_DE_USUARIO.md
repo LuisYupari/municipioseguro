@@ -7,6 +7,8 @@
 
 **Gestión:** Jira, proyecto **MSEG** (<https://luisyupari.atlassian.net>), tablero Kanban con límite WIP de 2. El tablero de Jira tiene las columnas *To Do → In Progress → Done*; la etapa «En validación» de la metodología se aplicó como criterio de salida: una historia solo pasaba a *Done* tras superar sus pruebas. La copia exportable del backlog está en [`JIRA_BACKLOG.csv`](JIRA_BACKLOG.csv).
 
+> **Plan de Jira.** A partir del 2026-12-20, al terminar el periodo de prueba, el sitio de Jira pasa al plan gratuito (*Free*) y conserva el proyecto MSEG. La aplicación no depende de Jira. El respaldo del backlog, con las claves MSEG-1 a MSEG-19 y los criterios de aceptación, está en [`JIRA_BACKLOG.csv`](JIRA_BACKLOG.csv).
+
 **Formato:** *Como* (actor), *quiero* (objetivo), *para* (beneficio). Los criterios de aceptación son los registrados en Jira; las pruebas que los comprueban están en [`TRAZABILIDAD.md`](TRAZABILIDAD.md).
 
 ---
